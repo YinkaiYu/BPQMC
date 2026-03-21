@@ -400,6 +400,15 @@ def render_case_relative_trend_plot(
 
 
 def render_trace_plot(sample_rows: list[dict[str, object]], case: str, observable: str, output_path: Path) -> None:
+    def compact_trace_label(raw_label: str) -> str:
+        label = raw_label.strip()
+        if "_stage_" in label:
+            label = label.split("_stage_", 1)[1]
+        label = label.replace("seedfamily", "sf")
+        label = label.replace("seed", "s")
+        label = label.replace("_probe", "")
+        return label
+
     rows = [row for row in sample_rows if row["case"] == case and row["observable"] == observable and int(row["repeat"]) == 0]
     grouped: dict[str, list[dict[str, object]]] = defaultdict(list)
     for row in rows:
@@ -407,11 +416,22 @@ def render_trace_plot(sample_rows: list[dict[str, object]], case: str, observabl
         grouped[group_key].append(row)
     if not grouped:
         return
-    fig, ax = plt.subplots(figsize=(7.0, 4.5))
+    if len(grouped) > 8:
+        ranked_labels = sorted(
+            grouped,
+            key=lambda key: (
+                max(int(row["sample_index"]) for row in grouped[key]),
+                max(int(row["thermal_cut"]) for row in grouped[key]),
+                max(int(row["warm"]) for row in grouped[key]),
+            ),
+            reverse=True,
+        )[:8]
+        grouped = {label: grouped[label] for label in ranked_labels}
+    fig, ax = plt.subplots(figsize=(10.5, 4.8))
     for stage_label, items in sorted(grouped.items()):
         items.sort(key=lambda row: int(row["sample_index"]))
         first = items[0]
-        legend_label = f"{stage_label} [warm={int(first['warm'])}, cut={int(first['thermal_cut'])}]"
+        legend_label = f"{compact_trace_label(stage_label)} [w={int(first['warm'])}, c={int(first['thermal_cut'])}]"
         line = ax.plot(
             [int(row["sample_index"]) for row in items],
             [float(row["value"]) for row in items],
@@ -426,9 +446,9 @@ def render_trace_plot(sample_rows: list[dict[str, object]], case: str, observabl
     ax.set_ylabel(observable)
     ax.set_title(f"{case}: {observable} trace (repeat 0, dashed = configured post-thermal start)")
     ax.grid(alpha=0.25)
-    ax.legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(output_path, dpi=180)
+    ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), fontsize=7, borderaxespad=0.0)
+    fig.tight_layout(rect=(0.0, 0.0, 0.72, 1.0))
+    fig.savefig(output_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
 
 
