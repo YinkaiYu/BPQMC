@@ -468,24 +468,32 @@ def select_representative_stage_rows(
     for row in stage_cases:
         key = (str(row["case"]), float(row["beta"]), float(row["dtau"]))
         current = best_by_key.get(key)
+        completed = int(row.get("completed_repeats", 0))
+        requested = int(row.get("requested_repeats", completed))
         candidate_score = (
             STATUS_RANK.get(str(row["status"]), 99),
+            0 if completed >= 2 else 1,
+            int(row["missing_repeats"]),
+            -completed,
+            -requested,
             float(row["gate_drift_ratio_max"]),
             float(row["gate_repeat_span_ratio"]),
-            int(row["missing_repeats"]),
-            -int(row["completed_repeats"]),
             -float(row["post_thermal_samples_mean"]),
             str(row["label"]),
         )
         if current is None:
             best_by_key[key] = row
             continue
+        current_completed = int(current.get("completed_repeats", 0))
+        current_requested = int(current.get("requested_repeats", current_completed))
         current_score = (
             STATUS_RANK.get(str(current["status"]), 99),
+            0 if current_completed >= 2 else 1,
+            int(current["missing_repeats"]),
+            -current_completed,
+            -current_requested,
             float(current["gate_drift_ratio_max"]),
             float(current["gate_repeat_span_ratio"]),
-            int(current["missing_repeats"]),
-            -int(current["completed_repeats"]),
             -float(current["post_thermal_samples_mean"]),
             str(current["label"]),
         )
@@ -500,11 +508,16 @@ def select_representative_stage_cases(stage_cases: list[dict[str, object]]) -> l
     for row in stage_cases:
         key = str(row["case"])
         current = best_by_case.get(key)
+        completed = int(row.get("completed_repeats", 0))
+        requested = int(row.get("requested_repeats", completed))
         candidate_score = (
             STATUS_RANK.get(str(row["status"]), 99),
+            0 if completed >= 2 else 1,
+            int(row["missing_repeats"]),
+            -completed,
+            -requested,
             float(row["gate_drift_ratio_max"]),
             float(row["gate_repeat_span_ratio"]),
-            int(row["missing_repeats"]),
             -float(row["post_thermal_samples_mean"]),
             -float(row["beta"]),
             float(row["dtau"]),
@@ -513,11 +526,16 @@ def select_representative_stage_cases(stage_cases: list[dict[str, object]]) -> l
         if current is None:
             best_by_case[key] = row
             continue
+        current_completed = int(current.get("completed_repeats", 0))
+        current_requested = int(current.get("requested_repeats", current_completed))
         current_score = (
             STATUS_RANK.get(str(current["status"]), 99),
+            0 if current_completed >= 2 else 1,
+            int(current["missing_repeats"]),
+            -current_completed,
+            -current_requested,
             float(current["gate_drift_ratio_max"]),
             float(current["gate_repeat_span_ratio"]),
-            int(current["missing_repeats"]),
             -float(current["post_thermal_samples_mean"]),
             -float(current["beta"]),
             float(current["dtau"]),
