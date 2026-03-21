@@ -696,7 +696,23 @@ def write_report(
         row.setdefault("hmc_hybrid_local_sweeps", 0)
         return row
 
-    recent_live_reports = sorted(live_reports, key=lambda row: float(row.get("updated_epoch", 0.0)), reverse=True)
+    representative_stage_cases = select_representative_stage_cases(stage_cases)
+    representative_by_case = {str(row["case"]): row for row in representative_stage_cases}
+    filtered_live_reports: list[dict[str, str]] = []
+    for row in live_reports:
+        case = str(row.get("case", "")).strip()
+        representative = representative_by_case.get(case)
+        if representative is None:
+            filtered_live_reports.append(row)
+            continue
+        if str(representative.get("status", "")) != "stable_window":
+            filtered_live_reports.append(row)
+            continue
+        live_ratio = max(float(row.get("square_ratio", 0.0)), float(row.get("ipr_ratio", 0.0)))
+        rep_ratio = float(representative.get("gate_drift_ratio_max", 0.0))
+        if live_ratio <= rep_ratio:
+            filtered_live_reports.append(row)
+    recent_live_reports = sorted(filtered_live_reports, key=lambda row: float(row.get("updated_epoch", 0.0)), reverse=True)
     if recent_live_reports:
         latest_epoch = float(recent_live_reports[0].get("updated_epoch", 0.0))
         recent_live_reports = [
@@ -721,7 +737,7 @@ def write_report(
         "| case | representative stage | beta | dtau | repeats | bins | cut | warm | samples/post | max drift | repeat span | nfrog | dt | mass | m_uniform | m_lowk | lowk_shells | m_midk | midk_shells | shell_map | hybrid_local | m_shell1 | m_shell2 | acceptance | tau_int(doubleOcc) | ESS/sec | status |",
         "| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
-    for row in select_representative_stage_cases(stage_cases):
+    for row in representative_stage_cases:
         row = fill_hmc_defaults(dict(row))
         lines.append(
             "| {case} | {label} | {beta:.6g} | {dtau:.6g} | {completed_repeats}/{requested_repeats} | {bins} | {thermal_cut} | {warm} | {trace_samples_mean:.0f}/{post_thermal_samples_mean:.0f} | {gate_drift_ratio_max:.3f} | {gate_repeat_span_ratio:.3f} | {nfrog} | {hmc_dt:.6g} | {hmc_mass:.6g} | {hmc_mass_spatial_uniform:.6g} | {hmc_mass_spatial_lowk:.6g} | {hmc_mass_spatial_lowk_shells:.0f} | {hmc_mass_spatial_midk:.6g} | {hmc_mass_spatial_midk_shells:.0f} | {hmc_mass_spatial_shell_map} | {hmc_hybrid_local_sweeps} | {hmc_mass_spatial_shell1:.6g} | {hmc_mass_spatial_shell2:.6g} | {acceptance_mean:.3f} | {tau_int_doubleOcc_mean:.3f} | {ess_per_sec_doubleOcc_mean:.3f} | {status} |".format(
