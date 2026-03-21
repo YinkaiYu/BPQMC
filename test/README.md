@@ -160,9 +160,8 @@ The immediate next production rungs are:
 - `L=6, Nbos=1e4, U2=30`, `mass=16`, `uniform_mass=1`, `12 x 0.006`, now stage-healthy
 - `L=6, Nbos=1e4, U2=100`, `mass=16`, `uniform_mass=1`, `20 x 0.001`, current long-stage `rep0` is healthy
 - `L=6, Nbos=1e4, U2=300`, `mass=16`, `uniform_mass=1`, `28 x 0.0005`, stage launched after the conservative retune
-- `L=6, Nbos=1e4, U2=1000` is the current blocker:
-  this rung now has a formal representative branch rather than only a blocker trace.
-  The current representative geometry is
+- `L=6, Nbos=1e4, U2=1000` is no longer the active blocker.
+  It now has a formal representative branch:
   `uniform_mass=0.25`,
   `shell_map=0.125,0.125,0.25,0.25,0.5,0.5`,
   `jitter=8`,
@@ -170,5 +169,8 @@ The immediate next production rungs are:
   `nfrog=24`,
   `dt=0.000035`,
   with a `2048/1024/1024`, `3/3 stable_window` stage.
-  The next promotion task is now `Nbos=1e5` on top of this geometry, not more rescue work
-  on the older static Fourier-mass branches.
+  The active blocker is the imported next rung `L=6, Nbos=1e5, U2=1000`.
+  The current retained-window comparison is between:
+  - conservative control: `hyb2`, `24 x 3.5e-05`, `1024/512/512`
+  - faster validation branch: `hyb2`, `16 x 6.5e-05`, `1024/512/512`
+  both on explicit seed families `50001,51001,52001`.

@@ -145,9 +145,22 @@
         are still useful controls, but they are not the representative geometry
     - the current promotion blocker is therefore no longer `Nbos=1e4`;
       it is the next imported rung `L=6, Nbos=1e5, U2=1000`
+      - first imported retained-window control:
+        `hyb2`, `nfrog=24`, `dt=0.000035`, `1024/512/512`, single seed `50001`,
+        formal `1/1 stable_window`, but still slow
+        (`tau_int≈27.838`, `ESS/sec≈0.012`)
+      - current faster validation branch:
+        `hyb2`, `nfrog=16`, `dt=0.000065`, `1024/512/512`,
+        explicit seed families `50001,51001,52001`
+      - the current question is no longer “can `U2=1000` move at all?”;
+        it is whether the `Nbos=1e5` promotion can keep retained-window stability
+        across seed families without falling back to the slow imported control
   - the merged report entry is `data/triangular_hmc_production/overview/report.md`
   - that unified `report.md` now begins with `## Current Representative Stage Per Case`
     and no longer keeps the old full historical stage table in the main handoff view
+  - stale `live_progress/` pages are disposable; if a live trace no longer reflects an
+    actually active frontier branch, delete the generated `live_progress/` directory and
+    rerender `overview/report.md` instead of preserving old noise
   - the merged report now exposes per-case sections plus `bins`, `thermal_cut`, `warm`, and `samples/post`
     so short traces are easier to separate from genuinely deep thermalization runs
   - the merged report also renders per-case relative-change plots and a representative

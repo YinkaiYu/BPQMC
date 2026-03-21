@@ -49,6 +49,12 @@ At the moment, the representative `U2=1000` workstation rung is
 `jitter=8`, `hybrid_local_sweeps=2`,
 `nfrog=24`, `dt=3.5e-05`, and a formal
 `2048/1024/1024`, `3/3 stable_window` stage.
+The current promotion frontier has already moved one step higher to
+`L=6, Nbos=1e5, U2=1000`.
+The first imported `nfrog=24, dt=3.5e-05` retained-window stage is already
+`1/1 stable_window`, but it is still slow (`tau_int(doubleOcc)≈27.8`,
+`ESS/sec≈0.012`), so the active comparison now is between that conservative control
+and a faster `nfrog=16, dt=6.5e-05` branch on the same shell-map-plus-hybrid geometry.
 
 Run a triangular-lattice HMC smoke test in a fresh temporary directory:
 
@@ -435,39 +441,23 @@ The current next production rungs are:
 
 - `L=6, Nbos=1e4, U2=100`, `mass=16`, `uniform_mass=1`, `nfrog=20`, `dt=0.001`
 - `L=6, Nbos=1e4, U2=300`, `mass=16`, `uniform_mass=1`, `nfrog=28`, `dt=0.0005`
-- `L=6, Nbos=1e4, U2=1000` is the current workstation blocker:
-  - the old scalar/uniform-only reference geometry `mass=16`, `uniform_mass=1`, `shell1_mass=0`, `nfrog=20`, `dt=0.0004`
-    is now a completed `strong_drift` stage
-  - `shell1_mass=1` has already been ruled out as too aggressive
-  - shell1-only `shell1_mass=4` and `shell1_mass=8` exploratory stages have now both finished as `strong_drift`
-  - the first `shell2` family `shell1_mass=8`, `shell2_mass=4` has also now failed on completed stages
-  - the lighter `shell2` follow-up `shell1_mass=4`, `shell2_mass=2` also failed to produce
-    a selective tune window; all cheap candidates stayed at `acceptance = 1` with huge positive `DeltaH`
-  - the first combined low-|k| family `lowk_mass=4` also later closed as `strong_drift`
-  - the completed three-shell broader-family ladder `lowk_mass = 2 -> 1 -> 0.5`
-    is also now insufficient; the fixed-family `lowk_mass = 0.5` stage is formally `strong_drift`
-  - the widened grouped low-|k| basis remains the active geometry class, but the
-    completed four-shell families with `uniform_mass=1`, `lowk_mass=0.5` and
-    `uniform_mass=1`, `lowk_mass=0.25` are both now formally `strong_drift`
-  - the completed light-uniform four-shell lead
-    `mass=16`, `uniform_mass=0.5`, `lowk_mass=0.25`, `lowk_shells=4`, `nfrog=24`, `dt=0.00004`
-    is now also formally `strong_drift`
-  - widening that grouped low-`|k|` block to `lowk_shells=6` only made the tune more conservative
-  - grouped `midk` follow-ups have now also been closed as retained-window `strong_drift`
-  - current active probe has therefore switched to the general shell-map interface:
-    - static shell-map reference:
-      `mass=16`, `uniform_mass=0.25`,
-      `shell_map=0.125,0.125,0.25,0.25,0.5,0.5`,
-      `jitter=8`
-    - current active follow-up is the hybrid-local shell-map route:
-      - current best completed partial retained-window branch:
-        `hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.00005`,
-        `1024/512/512`, currently `2/3 stable_window` with
-        `squareOcc/IPR drift/span≈0.068` and `repeat span≈0.216`
-      - deeper completed comparison branch:
-        `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
-        `1024/512/512`, currently `3/3 slow_drift` with
-        `squareOcc/IPR drift/span≈0.208` and `repeat span≈0.462`
+- `L=6, Nbos=1e4, U2=1000` is no longer the current workstation blocker:
+  - it now has a formal representative retained-window branch:
+    `uniform_mass=0.25`,
+    `shell_map=0.125,0.125,0.25,0.25,0.5,0.5`,
+    `jitter=8`,
+    `hybrid_local_sweeps=2`,
+    `nfrog=24`,
+    `dt=0.000035`,
+    `2048/1024/1024`,
+    formal `3/3 stable_window`
+  - the active workstation blocker is now the imported next rung
+    `L=6, Nbos=1e5, U2=1000`
+  - current active retained-window comparison at that rung:
+    - conservative control:
+      `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`, `1024/512/512`
+    - faster candidate:
+      `hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.000065`, `1024/512/512`
       - current best in-flight deeper rerun:
         `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
         `2048/1024/1024`, currently showing post-cut live

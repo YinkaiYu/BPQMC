@@ -104,6 +104,18 @@ Current blocker snapshot:
 - the current promotion task is therefore no longer to rescue `U2 = 1000` at `Nbos = 1e4`,
   but to carry this shell-map-plus-hybrid geometry to the next production rung and check
   whether its retained-window stability survives larger `Nbos`
+- the first imported `Nbos = 1e5` retained-window stage has already run:
+  - same shell-map-plus-hybrid geometry
+  - `nfrog = 24`
+  - `dt = 3.5e-05`
+  - `1024 / 512 / 512`
+  - single explicit seed `50001`
+  - formal `1/1 stable_window`
+  - `squareOcc/IPR drift/span max ≈ 0.039`
+  - `acceptance ≈ 0.904`
+  - `tau_int(doubleOcc) ≈ 27.838`
+  - `ESS/sec ≈ 0.012`
+- that imported branch is numerically usable, but too slow to be the default production lead
 
 Current healthy ladder:
 
@@ -175,14 +187,42 @@ Current next rung:
         - formal `strong_drift`
       - the next active promotion task is now `Nbos = 1e5` on top of this geometry,
         not more shallow rescue work on the older `Nbos = 1e4` branches
+- `L=6`, `Nbos=1e5`, `U2=1000`
+  - imported seed-family tune summary:
+    - same shell map, `uniform_mass = 0.25`, `jitter = 8`, `hybrid_local_sweeps = 2`
+    - `nfrog = 16`, `dt = 5e-05`
+    - `3/3` short-tune repeats collected
+    - `acceptance ≈ 0.993`
+    - `tau_int(doubleOcc) ≈ 18.258`
+    - `ESS/sec ≈ 0.048`
+    - this branch is conservative and mainly serves as a stable fallback
+  - aggressive seed-pair tune summary:
+    - same shell map, `uniform_mass = 0.25`, `jitter = 8`, `hybrid_local_sweeps = 2`
+    - current short-tune winner: `nfrog = 16`, `dt = 6.5e-05`
+    - `2/2` short-tune repeats collected
+    - `acceptance ≈ 0.938`
+    - `tau_int(doubleOcc) ≈ 9.805`
+    - `ESS/sec ≈ 0.089`
+    - `|DeltaH|_max ≈ 21.145`
+    - this is the current faster lead to validate by long retained-window runs
+  - active retained-window comparison:
+    - conservative control:
+      - `nfrog = 24`, `dt = 3.5e-05`
+      - `1024 / 512 / 512`
+      - explicit seed families `50001, 51001, 52001`
+    - faster candidate:
+      - `nfrog = 16`, `dt = 6.5e-05`
+      - `1024 / 512 / 512`
+      - explicit seed families `50001, 51001, 52001`
 Current main blocker:
 
 - the scalar-mass `L=6`, `Nbos=1e4`, `U2=1`, `beta=32`, `dtau=0.01` rung is no longer the
   main blocker; it has now been converted into a usable preconditioned base geometry
 - current production blocker is the higher-`U2` ladder itself:
   - the immediate blocker rung is now `L=6`, `Nbos=1e5`, `U2=1000`
-  - the active workstation lead to reuse is the shell-map-plus-hybrid representative
-    branch summarized above
+  - the active workstation geometry to reuse is the shell-map-plus-hybrid representative
+    branch summarized above, but the remaining question is now cross-seed retained-window
+    stability and efficiency at `Nbos = 1e5`, not whether `U2 = 1000` can move at all
   - the authoritative live status is the merged
     [data/triangular_hmc_production/overview/report.md](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/overview/report.md)
   - `L=6`, `Nbos=1e4`, `U2=300` is still active, but its deeper `2048 / 1024 / 1024`

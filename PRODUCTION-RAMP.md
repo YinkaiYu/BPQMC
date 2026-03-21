@@ -115,21 +115,49 @@ It is intentionally shorter and more action-oriented than `HMC-REFERENCE.md`.
     - `hyb2, 16 x 0.00005, 1024/512/512`
     - `hyb4, 12 x 0.00006, 1024/512/512`
     remain useful controls but both end as drifting comparisons rather than final representatives
+- `L = 6`, `Nbos = 1e5`, `U2 = 1e3`
+  - imported retained-window control:
+    - reuse the same `shell-map A + jitter=8 + hyb2` geometry
+    - `nfrog = 24`
+    - `dt = 0.000035`
+    - `1024 / 512 / 512`
+    - current result: formal `1/1 stable_window`
+    - `squareOcc/IPR drift/span max ≈ 0.039`
+    - `acceptance ≈ 0.904`
+    - `tau_int(doubleOcc) ≈ 27.838`
+    - `ESS/sec ≈ 0.012`
+  - active faster candidate:
+    - aggressive short-tune winner:
+      - `nfrog = 16`
+      - `dt = 0.000065`
+      - `acceptance ≈ 0.938`
+      - `tau_int(doubleOcc) ≈ 9.805`
+      - `ESS/sec ≈ 0.089`
+    - active retained-window validation:
+      - `1024 / 512 / 512`
+      - explicit seed families `50001,51001,52001`
+  - active decision rule:
+    - if `nf16 x 6.5e-05` holds retained-window stability across the three seed families,
+      promote that branch as the new `Nbos = 1e5` representative
+    - otherwise fall back to the slower `nf24 x 3.5e-05` control and deepen there first
 
 ## Immediate Next Steps
 
-1. Start the next production promotion on top of the new `U2 = 1000` representative branch:
-   - keep `L = 6`
-   - raise `Nbos` from `1e4` to `1e5`
-   - reuse the `hyb2` shell-map geometry as the first imported guess
-2. Keep `U2 = 300` in the background only as a cross-check reference; it is no longer the
+1. Finish the active `Nbos = 1e5`, `U2 = 1000` retained-window comparison:
+   - `hyb2, nf24, dt = 3.5e-05, 1024 / 512 / 512`
+   - `hyb2, nf16, dt = 6.5e-05, 1024 / 512 / 512`
+   - both on explicit seed families `50001,51001,52001`
+2. Promote whichever of those two branches keeps the lower worst-repeat retained drift without
+   collapsing `ESS/sec`.
+3. Keep `U2 = 300` in the background only as a cross-check reference; it is no longer the
    pacing item for the whole ramp.
-3. If `Nbos = 1e5`, `U2 = 1000` remains stage-stable at `L = 6`, decide whether the next
+4. If `Nbos = 1e5`, `U2 = 1000` remains stage-stable at `L = 6`, decide whether the next
    promotion is `L = 8` or `L = 12` before deepening `beta/dtau`.
-4. Treat the current `hyb4` and faster `hyb2` branches as control geometries only.
-   Do not let them replace the `hyb2, 24 x 0.000035, 2048 / 1024 / 1024` representative branch
+5. Treat the old `hyb4` and drifting fast `N = 1e4` branches as control geometries only.
+   Do not let them replace the `hyb2, 24 x 0.000035, 2048 / 1024 / 1024` `N = 1e4`
+   representative branch
    unless they also survive full retained-window collection.
-5. Keep the broader Fourier mass-map direction in reserve, but do not reopen the older
+6. Keep the broader Fourier mass-map direction in reserve, but do not reopen the older
    shell-only or grouped-band families unless the imported `Nbos = 1e5` promotion clearly fails.
 
 ## Current Early-Trace Reading
