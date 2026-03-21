@@ -164,37 +164,56 @@ It is intentionally shorter and more action-oriented than `HMC-REFERENCE.md`.
         - explicit seed family block `50001, 51001, 52001`
         - current best completed retained-window branch:
           - `hybrid_local_sweeps = 2`
+          - `nfrog = 16`
+          - `dt = 0.00005`
+          - current `1024 / 512 / 512` partial stage:
+            - `2/3` collected
+            - `stable_window`
+            - `squareOcc/IPR drift/span max ≈ 0.068`
+            - retained `repeat span ≈ 0.216`
+            - `acceptance ≈ 0.972`
+            - `tau_int(doubleOcc) ≈ 0.98`
+            - `ESS/sec ≈ 0.411`
+          - the older deeper completed reference is still useful:
+            - `hybrid_local_sweeps = 2`
+            - `nfrog = 24`
+            - `dt = 0.000035`
+            - completed `1024 / 512 / 512` stage:
+              - `3/3` collected
+              - `slow_drift`
+              - `squareOcc/IPR drift/span max ≈ 0.208`
+              - retained `repeat span ≈ 0.462`
+        - current short-tune follow-up:
+          - `hybrid_local_sweeps = 4`
+          - aggressive retune currently favors:
+            - `nfrog = 12`
+            - `dt = 0.00006`
+            - `acceptance ≈ 0.979`
+            - `tau_int(doubleOcc) ≈ 10.659`
+            - `ESS/sec ≈ 0.072`
+          - retained-window follow-up on `12 x 0.00006` has now also been launched
+        - current best deeper in-flight rerun:
+          - `hybrid_local_sweeps = 2`
           - `nfrog = 24`
           - `dt = 0.000035`
-          - completed `512 / 256 / 32` stage still ends as `strong_drift`
-          - the deeper `1024 / 512 / 512` rerun is now the best completed branch:
-            - `3/3` collected
-            - `slow_drift`
-            - `squareOcc/IPR drift/span max ≈ 0.208`
-            - retained `repeat span ≈ 0.462`
-        - current short-tune follow-up:
-          - `hybrid_local_sweeps = 2`
-          - aggressive retune currently favors:
-            - `nfrog = 16`
-            - `dt = 0.00005`
-            - `acceptance ≈ 0.979`
-            - `tau_int(doubleOcc) ≈ 10.731`
-            - `ESS/sec ≈ 0.085`
-          - retained-window follow-up on `16 x 0.00005` has also been launched
-        - `hybrid_local_sweeps = 1` is still running, but is no longer the leading branch
+          - `2048 / 1024 / 1024`
+          - current live post-cut `squareOcc/IPR drift/span ≈ 0.006`
 
 ## Immediate Next Steps
 
 1. Finish the deeper `U2 = 300` long stage to a full `2/2` repeat set and re-check
    `squareOcc` / `IPR` retained-window agreement in the unified overview report.
-2. Push the current best `hybrid_local_sweeps = 2`, `24 x 0.000035` geometry to
-   a deeper `2048 / 1024 / 1024` rerun and check whether the current
-   `slow_drift (max ≈ 0.208, repeat span ≈ 0.462)` compresses into a shared retained plateau.
-3. Compare that deeper `24 x 0.000035` rerun against the aggressive
-   `hybrid_local_sweeps = 2`, `16 x 0.00005` retained-window follow-up.
-4. Keep the broader Fourier mass-map direction in reserve, but do not widen grouped `lowk`
+2. Finish the current `hybrid_local_sweeps = 2`, `16 x 0.00005`, `1024 / 512 / 512`
+   stage to a full `3/3` repeat set and verify that the present partial
+   `stable_window (max drift ≈ 0.068, repeat span ≈ 0.216)` survives the third family.
+3. Finish the deeper `hybrid_local_sweeps = 2`, `24 x 0.000035`, `2048 / 1024 / 1024`
+   rerun and test whether the current live post-cut `≈ 0.006` remains small after the
+   full first repeat and then across additional families.
+4. Use the newly launched `hybrid_local_sweeps = 4`, `12 x 0.00006`
+   stage as the aggressive control branch against those two `hyb2` lines.
+5. Keep the broader Fourier mass-map direction in reserve, but do not widen grouped `lowk`
    / `midk` bands any further unless the hybrid shell-map route clearly fails.
-5. Compare the current broader low-|k| probe against the closed bad references:
+6. Compare the current broader low-|k| probe against the closed bad references:
    - `mk = 0`, `20 x 0.0004`
    - shell1-only `mk = 4`, `24 x 0.0002`
    - shell1-only `mk = 8`, `24 x 0.00025`

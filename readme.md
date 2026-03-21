@@ -446,13 +446,21 @@ The current next production rungs are:
       `mass=16`, `uniform_mass=0.25`,
       `shell_map=0.125,0.125,0.25,0.25,0.5,0.5`,
       `jitter=8`
-    - current active follow-up is no longer pure HMC mass tuning alone:
-      - current best completed retained-window branch:
-        `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`
-        completed `512/256/32` still ends as `strong_drift`,
-        and the deeper `1024/512/512` rerun is now the best completed branch
-        in `overview/report.md`, currently `3/3 slow_drift` with
+    - current active follow-up is the hybrid-local shell-map route:
+      - current best completed partial retained-window branch:
+        `hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.00005`,
+        `1024/512/512`, currently `2/3 stable_window` with
+        `squareOcc/IPR drift/span≈0.068` and `repeat span≈0.216`
+      - deeper completed comparison branch:
+        `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
+        `1024/512/512`, currently `3/3 slow_drift` with
         `squareOcc/IPR drift/span≈0.208` and `repeat span≈0.462`
+      - current best in-flight deeper rerun:
+        `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
+        `2048/1024/1024`, currently showing post-cut live
+        `squareOcc/IPR drift/span≈0.006`
+      - aggressive control branch also launched:
+        `hybrid_local_sweeps=4`, `nfrog=12`, `dt=0.00006`
       - current active deeper rerun:
         `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
         `2048/1024/1024`

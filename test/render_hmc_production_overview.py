@@ -138,6 +138,7 @@ def load_stage_rows(stage_jsons: list[Path]) -> tuple[list[dict[str, object]], l
                 "tau_int_doubleOcc_mean": sum(float(item["tau_int_doubleOcc"]) for item in case["repeat_runs"]) / len(case["repeat_runs"]),
                 "ess_per_sec_doubleOcc_mean": sum(float(item["ess_per_sec_doubleOcc"]) for item in case["repeat_runs"]) / len(case["repeat_runs"]),
                 "status": case["status"],
+                "updated_epoch": path.stat().st_mtime,
             }
         )
         for obs in case["observables"]:
@@ -223,9 +224,24 @@ def load_tune_rows(tune_jsons: list[Path]) -> tuple[list[dict[str, object]], lis
                 "tau_int_doubleOcc_mean": rec["tau_int_doubleOcc_mean"],
                 "ess_per_sec_doubleOcc_mean": rec["ess_per_sec_doubleOcc_mean"],
                 "hmc_deltaH_abs_max": rec.get("hmc_deltaH_abs_max", 0.0),
+                "updated_epoch": path.stat().st_mtime,
             }
         )
     return candidate_rows, recommended_rows
+
+
+def select_recent_tune_rows(rows: list[dict[str, object]], limit: int = 4) -> list[dict[str, object]]:
+    if not rows:
+        return []
+    rows = sorted(
+        rows,
+        key=lambda row: (
+            -float(row.get("updated_epoch", 0.0)),
+            str(row.get("case", "")),
+            str(row.get("label", "")),
+        ),
+    )
+    return rows[:limit]
 
 
 def render_trend_plot(rows: list[dict[str, object]], observable: str, xkey: str, output_path: Path) -> None:
@@ -679,9 +695,9 @@ def write_report(
         latest_epoch = float(recent_live_reports[0].get("updated_epoch", 0.0))
         recent_live_reports = [
             row for row in recent_live_reports
-            if latest_epoch - float(row.get("updated_epoch", 0.0)) <= 48.0 * 3600.0
+        if latest_epoch - float(row.get("updated_epoch", 0.0)) <= 12.0 * 3600.0
         ] or recent_live_reports[:6]
-        recent_live_reports = recent_live_reports[:6]
+        recent_live_reports = recent_live_reports[:4]
     lines = [
         "# HMC Production Overview",
         "",
@@ -723,40 +739,26 @@ def write_report(
             lines.append(
                 f"| {row['case']} | {row['label']} | {row['longest_trace']} | {row['window_mode']} | {row['square_ratio']} | {row['ipr_ratio']} |"
             )
-    lines.extend(
-        [
-            "",
-        "## Stage Summary",
-        "",
-        "| label | case | beta | dtau | repeats | bins | cut | warm | samples/post | max drift | repeat span | nfrog | dt | mass | m_uniform | m_lowk | lowk_shells | m_midk | midk_shells | shell_map | hybrid_local | m_shell1 | m_shell2 | acceptance | tau_int(doubleOcc) | ESS/sec | status |",
-        "| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
-        ]
-    )
-    for row in sorted(stage_cases, key=case_sort_key):
-        row = fill_hmc_defaults(dict(row))
-        lines.append(
-            "| {label} | {case} | {beta:.6g} | {dtau:.6g} | {completed_repeats}/{requested_repeats} | {bins} | {thermal_cut} | {warm} | {trace_samples_mean:.0f}/{post_thermal_samples_mean:.0f} | {gate_drift_ratio_max:.3f} | {gate_repeat_span_ratio:.3f} | {nfrog} | {hmc_dt:.6g} | {hmc_mass:.6g} | {hmc_mass_spatial_uniform:.6g} | {hmc_mass_spatial_lowk:.6g} | {hmc_mass_spatial_lowk_shells:.0f} | {hmc_mass_spatial_midk:.6g} | {hmc_mass_spatial_midk_shells:.0f} | {hmc_mass_spatial_shell_map} | {hmc_hybrid_local_sweeps} | {hmc_mass_spatial_shell1:.6g} | {hmc_mass_spatial_shell2:.6g} | {acceptance_mean:.3f} | {tau_int_doubleOcc_mean:.3f} | {ess_per_sec_doubleOcc_mean:.3f} | {status} |".format(
-                **row
-            )
+    recent_tunes = select_recent_tune_rows(tune_recommended)
+    if recent_tunes:
+        lines.extend(
+            [
+                "",
+                "## Active Tune Candidates",
+                "",
+                "Only the most recent tune recommendations are shown here. Older tune history has been removed from the unified report to reduce handoff noise.",
+                "",
+                "| label | case | beta | dtau | viable | nfrog | dt | mass | m_uniform | shell_map | hybrid_local | acceptance | tau_int(doubleOcc) | ESS/sec | DeltaH_abs_max |",
+                "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |",
+            ]
         )
-    lines.extend(
-        [
-            "",
-            "## Recommended Tune Summary",
-            "",
-            "`viable=0` means every candidate in that tune sweep was flagged as stuck or below the minimum run acceptance.",
-            "",
-            "| label | case | beta | dtau | viable | nfrog | dt | mass | m_uniform | m_lowk | lowk_shells | m_midk | midk_shells | shell_map | hybrid_local | m_shell1 | m_shell2 | acceptance | tau_int(doubleOcc) | ESS/sec | DeltaH_abs_max |",
-            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-        ]
-    )
-    for row in sorted(tune_recommended, key=lambda item: (str(item["case"]), float(item["Nbos"]) if "Nbos" in item else 0.0, float(item["U2"]) if "U2" in item else 0.0, float(item["beta"]), str(item["label"]))):
-        row = fill_hmc_defaults(dict(row))
-        lines.append(
-            "| {label} | {case} | {beta:.6g} | {dtau:.6g} | {recommended_viable} | {nfrog} | {hmc_dt:.6g} | {hmc_mass:.6g} | {hmc_mass_spatial_uniform:.6g} | {hmc_mass_spatial_lowk:.6g} | {hmc_mass_spatial_lowk_shells:.0f} | {hmc_mass_spatial_midk:.6g} | {hmc_mass_spatial_midk_shells:.0f} | {hmc_mass_spatial_shell_map} | {hmc_hybrid_local_sweeps} | {hmc_mass_spatial_shell1:.6g} | {hmc_mass_spatial_shell2:.6g} | {acceptance_mean:.3f} | {tau_int_doubleOcc_mean:.3f} | {ess_per_sec_doubleOcc_mean:.3f} | {hmc_deltaH_abs_max:.3f} |".format(
-                **row
+        for row in recent_tunes:
+            row = fill_hmc_defaults(dict(row))
+            lines.append(
+                "| {label} | {case} | {beta:.6g} | {dtau:.6g} | {recommended_viable} | {nfrog} | {hmc_dt:.6g} | {hmc_mass:.6g} | {hmc_mass_spatial_uniform:.6g} | {hmc_mass_spatial_shell_map} | {hmc_hybrid_local_sweeps} | {acceptance_mean:.3f} | {tau_int_doubleOcc_mean:.3f} | {ess_per_sec_doubleOcc_mean:.3f} | {hmc_deltaH_abs_max:.3f} |".format(
+                    **row
+                )
             )
-        )
     if recent_live_reports:
         lines.extend(
             [
@@ -938,6 +940,7 @@ def main() -> int:
             "tau_int_doubleOcc_mean",
             "ess_per_sec_doubleOcc_mean",
             "status",
+            "updated_epoch",
         ],
     )
     write_csv(
@@ -963,7 +966,7 @@ def main() -> int:
     write_csv(
         output_dir / "tune_recommended.csv",
         tune_recommended,
-        ["label", "work_root", "case", "beta", "dtau", "recommended_viable", "nfrog", "hmc_dt", "hmc_mass", "hmc_mass_spatial_uniform", "hmc_mass_spatial_lowk", "hmc_mass_spatial_lowk_shells", "hmc_mass_spatial_midk", "hmc_mass_spatial_midk_shells", "hmc_mass_spatial_shell1", "hmc_mass_spatial_shell2", "hmc_mass_spatial_shell_map", "hmc_hybrid_local_sweeps", "acceptance_mean", "tau_int_doubleOcc_mean", "ess_per_sec_doubleOcc_mean", "hmc_deltaH_abs_max"],
+        ["label", "work_root", "case", "beta", "dtau", "recommended_viable", "nfrog", "hmc_dt", "hmc_mass", "hmc_mass_spatial_uniform", "hmc_mass_spatial_lowk", "hmc_mass_spatial_lowk_shells", "hmc_mass_spatial_midk", "hmc_mass_spatial_midk_shells", "hmc_mass_spatial_shell1", "hmc_mass_spatial_shell2", "hmc_mass_spatial_shell_map", "hmc_hybrid_local_sweeps", "acceptance_mean", "tau_int_doubleOcc_mean", "ess_per_sec_doubleOcc_mean", "hmc_deltaH_abs_max", "updated_epoch"],
     )
 
     for observable in TREND_OBSERVABLES:

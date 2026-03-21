@@ -173,180 +173,65 @@ Current next rung:
       - the active task is now to finish the missing repeat and check whether the
         cross-repeat retained-window mismatch stays small
   - `L=6`, `Nbos=1e4`, `U2=1000`
-    - exploratory tune reports:
-      - [m16 probe](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_probe/report/report.md)
-      - [m16 aggressive](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_aggressive/report/report.md)
-      - [m32 probe](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m32_mu1_probe/report/report.md)
-      - [mk4 conservative](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_mk4_conservative/report/report.md)
-      - [mk8 conservative](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_mk8_conservative/report/report.md)
-    - completed reference stage:
-      [l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_nf20_dt4em4_diag1024_probe/report/report.md](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_nf20_dt4em4_diag1024_probe/report/report.md)
-    - current reading:
-      - none of the scalar/uniform-only short scans removes the slow mode yet; all remain at `tau_int(doubleOcc) ~ 25`
-      - the mildly more aggressive `m=16`, `mu=1`, `20 x 0.0004` geometry has now been ruled only a reference failure:
-        its completed long stage is `strong_drift`, with `squareOcc/IPR drift/span ≈ 0.660`
-      - `mk=1` has now been closed as too aggressive; the completed tune is effectively unusable
-      - shell1-only `mk=4` and `mk=8` are now also closed on completed `1024 / 512 / 512`
-        stages: both still end as `strong_drift`, with `squareOcc/IPR drift/span ≈ 0.71 - 0.75`
-      - the active path is therefore no longer another shell1-only rescan
-    - active shell1 long-stage probes:
-      - [mk4 nf24 dt2e-4](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_mk4_nf24_dt2em4_diag1024_probe)
-      - [mk8 nf24 dt2p5e-4](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_mk8_nf24_dt2p5em4_diag1024_probe)
-    - matching early `warm=0` diagnostics:
-      - [mk4 nf24 dt2e-4 warm0](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_mk4_nf24_dt2em4_diag512_warm0/live_progress/report.md)
-      - [mk8 nf24 dt2p5e-4 warm0](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_mk8_nf24_dt2p5em4_diag512_warm0/live_progress/report.md)
-    - current early-trace reading:
-      - the old closed bad reference `mk=0`, `20 x 0.0004` has completed-stage
-        `squareOcc` head-to-tail drift/span around `0.60`
-      - the shell1-only `warm=0` traces initially looked healthier than the old bad reference,
-        but their completed stages later showed that early flattening alone was not enough
-    - closed shell2 probes:
-        - `m=16`, `mu=1`, `mk1=8`, `mk2=4`
-        - grid: `12 x 3e-4`, `16 x 2.5e-4`, `20 x 2e-4`, `24 x 1.5e-4`
-        - current short-tune winner: `12 x 3e-4`, jitter `=2`
-        - work root:
-          [l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_mk1_8_mk2_4_probe](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_mk1_8_mk2_4_probe)
-        - matching warm=`0` long trace:
-          [l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_mk1_8_mk2_4_nf12_dt3em4_diag512_warm0](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_mk1_8_mk2_4_nf12_dt3em4_diag512_warm0)
-      - completed-shell2 verdict:
-        - warm=`0`, `512 / 256 / 0` stage:
-          `squareOcc/IPR drift/span ≈ 0.762`, `strong_drift`
-        - deeper `1024 / 512 / 512` stage:
-          `squareOcc/IPR drift/span ≈ 0.744`, `strong_drift`
-      - follow-up aggressive scan on the same `mk1=8`, `mk2=4` family:
-        - [aggressive follow-up](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_mk1_8_mk2_4_aggressive)
-        - current best short-tune row there is `16 x 3.5e-4`, but it is still `acceptance = 1`
-      - lighter shell2 follow-up after that failure:
-        - `m=16`, `mu=1`, `mk1=4`, `mk2=2`
-        - work root:
-          [l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_mk1_4_mk2_2_probe](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_mk1_4_mk2_2_probe)
-        - reading:
-          - all four cheap shell-by-shell candidates still kept `acceptance = 1`
-          - their `DeltaH` values stayed huge and positive, so this line did not produce
-            a genuinely selective tuning window either
-      - current active replacement path:
-        - broader combined low-|k| split:
-          - `m=16`, `mu=1`, `m_lowk=4`
-          - short-tune work root:
-            [l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_lowk4_probe](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_lowk4_probe)
-          - short-tune reading:
-            - `12 x 0.0003` is too aggressive and dies with `acceptance = 0`
-            - `16 x 0.00025` is the current recommended candidate
-            - `20 x 0.0002` is the current slower backup candidate
-            - unlike the shell-by-shell probes, these middle candidates have small
-              positive `DeltaH`, which is the first genuinely selective window seen
-              on the `U2 = 1000` blocker
-          - active warm=`0` traces:
-            - [nf16 dt2p5e-4 warm0](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_lowk4_nf16_dt2p5em4_diag512_warm0/live_progress/report.md)
-            - [nf20 dt2e-4 warm0](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_lowk4_nf20_dt2em4_diag512_warm0/live_progress/report.md)
-          - active deeper retained-window stage:
-            - [nf16 dt2p5e-4 diag1024](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_lowk4_nf16_dt2p5em4_diag1024)
-        - current verdict on `m_lowk=4`:
-          - both `warm=0` completed stages (`16 x 0.00025` and `20 x 0.0002`) are now formally `strong_drift`
-          - the deeper `1024 / 512 / 512` stage on `16 x 0.00025` is still drifting strongly before it even crosses the retained cut
-      - current active second low-|k| follow-up:
-        - lighter combined low-|k| split:
-          - `m=16`, `mu=1`, `m_lowk=2`
-          - short-tune work root:
-            [l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_lowk2_probe](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_tune_m16_mu1_lowk2_probe)
-          - short-tune reading:
-            - `12 x 0.00025` dies with `acceptance = 0`
-            - `16 x 0.0002` is the current recommended candidate
-            - `20 x 0.00015` and `24 x 0.00012` are slower but also viable
-          - critical new observation:
-            - this family is strongly seed-family sensitive
-            - `seed_base = 50001` freezes immediately into a constant trace
-            - `seed_base = 51001` and `seed_base = 52001` both move and reproduce
-              the short-tune trajectory shape
-          - active stage roots:
-            - frozen reference:
-              [lowk2 warm0 seed50001](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_lowk2_nf16_dt2em4_diag512_warm0/live_progress/report.md)
-            - moving seed family:
-              [lowk2 warm32 seed51001](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_lowk2_nf16_dt2em4_diag512_warm32_seed51001/live_progress/report.md)
-            - second moving seed family:
-              [lowk2 warm32 seed52001](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_lowk2_nf16_dt2em4_diag512_warm32_seed52001/live_progress/report.md)
-            - active deeper retained-window stage on the moving family:
-              [lowk2 diag1024 seed51001](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_lowk2_nf16_dt2em4_diag1024_warm32_seed51001)
-
+    - current handoff summary only:
+      - old scalar/uniform-only, shell-by-shell, widened grouped low-|k|, and grouped-`midk`
+        paths are all historical and no longer useful for day-to-day handoff; the
+        current unified status should be read from
+        [data/triangular_hmc_production/overview/report.md](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/overview/report.md)
+      - current active geometry class:
+        - explicit shell map `0.125,0.125,0.25,0.25,0.5,0.5`
+        - `uniform_mass = 0.25`
+        - `jitter = 8`
+        - hybrid local sweeps between HMC trajectories
+      - current best completed partial retained-window branch:
+        - `hybrid_local_sweeps = 2`
+        - `nfrog = 16`
+        - `dt = 0.00005`
+        - `1024 / 512 / 512`
+        - explicit seed families `50001, 51001, 52001`
+        - `2/3` collected
+        - formal `stable_window`
+        - `squareOcc/IPR drift/span max ≈ 0.068`
+        - retained repeat-span ratio `≈ 0.216`
+        - `acceptance ≈ 0.972`
+        - `tau_int(doubleOcc) ≈ 0.98`
+        - `ESS/sec ≈ 0.411`
+      - deeper completed comparison branch:
+        - `hybrid_local_sweeps = 2`
+        - `nfrog = 24`
+        - `dt = 0.000035`
+        - `1024 / 512 / 512`
+        - `3/3` collected
+        - formal `slow_drift`
+        - `squareOcc/IPR drift/span max ≈ 0.208`
+        - retained repeat-span ratio `≈ 0.462`
+      - current best deeper in-flight rerun:
+        - `hybrid_local_sweeps = 2`
+        - `nfrog = 24`
+        - `dt = 0.000035`
+        - `2048 / 1024 / 1024`
+        - current live post-cut `squareOcc/IPR drift/span ≈ 0.006`
+      - aggressive control branch:
+        - `hybrid_local_sweeps = 4`
+        - `nfrog = 12`
+        - `dt = 0.00006`
+        - current tune recommendation:
+          - `acceptance ≈ 0.979`
+          - `tau_int(doubleOcc) ≈ 10.659`
+          - `ESS/sec ≈ 0.072`
 Current main blocker:
 
 - the scalar-mass `L=6`, `Nbos=1e4`, `U2=1`, `beta=32`, `dtau=0.01` rung is no longer the
   main blocker; it has now been converted into a usable preconditioned base geometry
 - current production blocker is the higher-`U2` ladder itself:
-  - how far the spatial-uniform preconditioner can be pushed before the retained
-    `squareOcc/IPR` windows split again across seeds
-  - whether the same mass split remains useful when `U2` is increased toward `1e2`, `1e3`,
-    and later `Nbos` is also raised toward `1e5`
   - the immediate blocker rung is now `L=6`, `Nbos=1e4`, `U2=1000`
-    - the old scalar/uniform-only reference geometry `m=16`, `mu=1`, `20 x 0.0004` is formally `strong_drift`
-    - the shell1-only replacement path is now also formally insufficient on completed stages
-    - the shell2-based implementation path has now been exhausted as a serious workstation lead:
-      the first completed family `mk1=8`, `mk2=4` is formally insufficient, and the lighter
-      cheap follow-up `mk1=4`, `mk2=2` never produced a selective tune window
-    - the current active implementation path is the broader combined low-|k| split:
-      `lowk_mass`, which groups the first three triangular nonzero momentum shells
-    - the first combined family `m_lowk = 4` is already closed as `strong_drift`
-    - the next lighter family `m_lowk = 2` is also now closed as a serious workstation lead:
-      it moves on `51001` / `52001`, but completed `512 / 256 / 32` and
-      `1024 / 512 / 32` stages remain `strong_drift`
-    - the current completed broader-family lead is `m_lowk = 1`:
-      - tune winner: `m=16`, `mu=1`, `20 x 0.00012`
-      - completed moving-family stages at `51001` and `52001` still remain `strong_drift`
-      - a partial three-family `256 / 128 / 32` stage also remains `strong_drift`,
-        with large cross-family repeat span
-    - the closed three-shell `m_lowk = 0.5` family is now also formally `strong_drift`:
-      - completed stage report:
-        [lowk0p5 stage report](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u1e3_beta32_dtau1em2_stage_m16_mu1_lowk0p5_nf20_dt8em05_diag512_seedfamily3/report/report.md)
-      - key outcome:
-        - `acceptance ≈ 0.969`
-        - `tau_int(doubleOcc) ≈ 50.7`
-        - worst retained-window drift ratio `≈ 0.78`
-        - retained-window repeat span `≈ 1.00`
-    - the widened grouped low-|k| basis is no longer the active lead:
-      - completed widened four-shell retained-window stages:
-        - `mu = 1`, `m_lowk = 0.5`, `lowk_shells = 4`, `28 x 0.00005`
-          is formally `strong_drift`
-        - `mu = 1`, `m_lowk = 0.25`, `lowk_shells = 4`, `28 x 0.000035`
-          is also formally `strong_drift`
-      - widening further to `lowk_shells = 5` only made the tune more conservative and slower
-      - completed light-uniform four-shell lead:
-        - `mu = 0.5`, `m_lowk = 0.25`, `lowk_shells = 4`
-        - explicit seed-family block `50001, 51001, 52001`
-        - completed short-tune winner:
-          - `24 x 0.00004`
-          - `acceptance ≈ 0.995`
-          - `tau_int(doubleOcc) ≈ 8.02`
-          - `ESS/sec ≈ 0.272`
-        - completed retained-window stage is still `strong_drift`,
-          with `squareOcc/IPR drift/span max ≈ 0.772` and retained repeat-span ratio `≈ 0.414`
-      - widened grouped low-|k| follow-up:
-        - `mu = 0.5`, `m_lowk = 0.25`, `lowk_shells = 6`
-        - the best completed tune point remains `20 x 0.00004`
-        - widening a single grouped low-|k| block only became more conservative and slower
-      - grouped-`midk` follow-ups are now also formally insufficient:
-        - keep `mu = 0.5`, `m_lowk = 0.25`, `lowk_shells = 4`
-        - first grouped-`midk` family:
-          - `m_midk = 1`, `midk_shells = 2`
-          - retained-window stages `20 x 0.00004` and `24 x 0.000035`
-            both later completed as `strong_drift`
-        - lighter grouped-`midk` follow-up:
-          - `m_midk = 0.5`, `midk_shells = 2`
-          - partial retained-window stage on `24 x 0.000035`
-            is also still `strong_drift`
-      - current active Fourier-mass replacement path:
-        - keep `mu = 0.5`
-        - use the explicit shell map
-          `0.125,0.125,0.25,0.25,0.5,0.5`
-        - completed partial short-tune winner:
-          - `20 x 0.00004`
-          - `acceptance ≈ 0.995`
-          - `tau_int(doubleOcc) ≈ 8.98`
-          - `ESS/sec ≈ 0.190`
-        - active retained-window follow-up:
-          - `20 x 0.00004`, `512 / 256 / 32`
-          - explicit seed families `50001,51001,52001`
-  - `L=6`, `Nbos=1e4`, `U2=300` is still active, but its deeper `2048 / 1024 / 1024` rerun already looks much healthier;
-    the main remaining question there is cross-repeat agreement, not obvious single-trace drift
+  - the only active workstation lead worth tracking day-to-day is the shell-map plus
+    hybrid-local route summarized above
+  - the authoritative live status is the merged
+    [data/triangular_hmc_production/overview/report.md](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/overview/report.md)
+  - `L=6`, `Nbos=1e4`, `U2=300` is still active, but its deeper `2048 / 1024 / 1024`
+    rerun already looks much healthier; the main remaining question there is
+    cross-repeat agreement, not obvious single-trace drift
 - trace-based tuning lesson from the original `Nbos=1e4, U2=1` blocker point:
   - a short traced run with `m=16`, `mu=1`, `20 x 0.008` gives an approximate uniform-mode period
     `T_md ~ 0.16` from `phi_mean_f2`
