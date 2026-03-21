@@ -403,7 +403,8 @@ def render_trace_plot(sample_rows: list[dict[str, object]], case: str, observabl
     rows = [row for row in sample_rows if row["case"] == case and row["observable"] == observable and int(row["repeat"]) == 0]
     grouped: dict[str, list[dict[str, object]]] = defaultdict(list)
     for row in rows:
-        grouped[str(row["stage_label"])].append(row)
+        group_key = str(row["label"]) if str(row["label"]).strip() else str(row["stage_label"])
+        grouped[group_key].append(row)
     if not grouped:
         return
     fig, ax = plt.subplots(figsize=(7.0, 4.5))
