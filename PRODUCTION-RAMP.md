@@ -72,7 +72,7 @@ Current primary live branch:
 - `4096 / 2048 / 2048`
 - seed families `50001,51001,52001`
 - current question:
-  - does the good `diag2048` behavior survive a deeper retained window?
+  - can the third seed family preserve the current `2/3 stable_window` result?
 
 Current conservative deep control:
 
@@ -88,27 +88,70 @@ Current `dt` bracket for seed sensitivity:
   - multi-seed `2048 / 1024 / 1024`
   - deep `seed51001` single-seed `4096 / 2048 / 2048`
 - `hyb2`, `nfrog=16`, `dt=5.5e-05`
-  - single-seed probes on `51001` and `52001`
+  - multi-seed `2048 / 1024 / 1024`
+  - deep single-seed probes on `51001` and `52001`
+
+Current imported next rung:
+
+- `L=8`, `Nbos=1e5`, `U2=1000`
+- inherited geometry:
+  - `mass=16`
+  - `uniform_mass=0.25`
+  - `shell_map=0.125,0.125,0.25,0.25,0.5,0.5`
+  - `jitter=8`
+  - `hmc_hybrid_local_sweeps=2`
+- active tune grid:
+  - `16 x 4.5e-05`
+  - `16 x 5e-05`
+  - `16 x 5.5e-05`
+  - `24 x 3.5e-05`
+- current early signal:
+  - `16 x 4.5e-05` has already completed `rep0`
+  - `Accept_HMC = 1.0`
+  - `Tot CPU time ≈ 121.6 s`
+  - still provisional until more grid points and seed families finish
 
 Current interpretation:
 
-- `dt=5e-05` is promising but seed-family sensitive
-- `dt=5.5e-05` is too aggressive for `51001`
-- `dt=4.5e-05` is the main rescue candidate for the bad seed family
+- `dt=5e-05` is now the strongest deeper multi-seed branch at `L=6`
+- `dt=4.5e-05` is the current multi-seed rescue branch and remains competitive
+- `dt=5.5e-05` is no longer ruled out:
+  - it is healthy on both completed `2048 / 1024 / 1024` single-seed probes
+  - but it still needs multi-seed retained-window confirmation
 
 ## Immediate Next Steps
 
-1. Keep collecting the active `Nbos=1e5, U2=1000` branches until one of these becomes decisive:
+1. Keep collecting the active `L=6, Nbos=1e5, U2=1000` branches until one of these becomes decisive:
    - `hyb2, 16 x 5e-05, 4096/2048/2048`
    - `hyb2, 16 x 4.5e-05, 2048/1024/1024`
-   - `hyb2, 16 x 4.5e-05, 4096/2048/2048` on `seed51001`
-2. If `dt=4.5e-05` stabilizes `51001` while keeping `52001` healthy, promote it to the main `N=1e5` multi-seed branch.
-3. If `dt=4.5e-05` still fails on the deep `51001` probe, keep `dt=5e-05` as the fast lead and widen the hybrid/local or mass-geometry search only after the current long stages finish.
-4. Only after `L=6, Nbos=1e5, U2=1000` looks retained-window stable across seed families should the branch promote to:
-   - `L=8`
-   - then `L=10`
+   - `hyb2, 16 x 5.5e-05, 2048/1024/1024`
+   - deep `4096 / 2048 / 2048` single-seed probes at `4.5e-05` and `5.5e-05`
+2. In parallel, finish the imported `L=8, N=1e5, U2=1000` tune grid and decide whether the `L=6` leading geometry ports cleanly in size.
+3. If `L=6` and the imported `L=8` tune both remain healthy, promote the best `L=8` candidate to a retained-window stage immediately instead of reopening new `L=6` geometry scans.
+4. Only after `L=8` looks retained-window stable across seed families should the branch promote to:
+   - `L=10`
    - then `L=12`
-5. Do not revisit deeper `beta/dtau` ramps before the `N=1e5` promotion is under control.
+5. Do not revisit deeper `beta/dtau` ramps before the `N=1e5` size promotion is under control.
+
+## Active Jobs Snapshot
+
+At the moment this file was updated, the active frontier queue was:
+
+- `L=6, N=1e5, U2=1000`
+  - `hyb2, 16 x 5e-05, 4096/2048/2048, seedfamily3`
+  - `hyb2, 24 x 3.5e-05, 4096/2048/2048, seedfamily3`
+  - `hyb2, 16 x 4.5e-05, 2048/1024/1024, seedfamily3`
+  - `hyb3, 16 x 5e-05, 4096/2048/2048, seedfamily3`
+  - `hyb2, 16 x 5.5e-05, 2048/1024/1024, seedfamily3`
+  - `hyb2, 16 x 4.5e-05, 4096/2048/2048, seed51001`
+  - `hyb2, 16 x 5.5e-05, 4096/2048/2048, seed51001`
+  - `hyb2, 16 x 5.5e-05, 4096/2048/2048, seed52001`
+- `L=8, N=1e5, U2=1000`
+  - imported tune grid:
+    - `16 x 4.5e-05`
+    - `16 x 5e-05`
+    - `16 x 5.5e-05`
+    - `24 x 3.5e-05`
 
 ## Resume Checklist
 

@@ -191,8 +191,11 @@ Observed seed-family lesson:
   - `5e-05`
   - `5.5e-05`
 - current interpretation:
-  - `5.5e-05` is too aggressive for the bad seed family
-  - `4.5e-05` is the main rescue candidate
+  - `5e-05` is the strongest deeper multi-seed branch so far
+  - `4.5e-05` is the current multi-seed rescue candidate
+  - `5.5e-05` is no longer excluded:
+    - it is healthy on the completed `2048 / 1024 / 1024` single-seed probes
+    - but it still needs multi-seed retained-window confirmation
 
 This means the open question is no longer:
 
@@ -201,6 +204,44 @@ This means the open question is no longer:
 It is now:
 
 - “can the same geometry remain stable across seed families without falling back to the very slow imported control?”
+
+## Current Active Queue
+
+The active queue has two layers:
+
+### 1. Settle the `L=6, Nbos=1e5, U2=1000` frontier
+
+- multi-seed deeper branches:
+  - `hyb2, 16 x 5e-05, 4096 / 2048 / 2048`
+  - `hyb2, 24 x 3.5e-05, 4096 / 2048 / 2048`
+  - `hyb2, 16 x 4.5e-05, 2048 / 1024 / 1024`
+  - `hyb2, 16 x 5.5e-05, 2048 / 1024 / 1024`
+  - `hyb3, 16 x 5e-05, 4096 / 2048 / 2048`
+- deep single-seed controls:
+  - `hyb2, 16 x 4.5e-05, 4096 / 2048 / 2048, seed51001`
+  - `hyb2, 16 x 5.5e-05, 4096 / 2048 / 2048, seed51001`
+  - `hyb2, 16 x 5.5e-05, 4096 / 2048 / 2048, seed52001`
+
+### 2. Start the size promotion immediately instead of waiting idle
+
+Imported `L=8, Nbos=1e5, U2=1000` tune:
+
+- inherited geometry:
+  - `mass=16`
+  - `uniform_mass=0.25`
+  - `shell_map=0.125,0.125,0.25,0.25,0.5,0.5`
+  - `jitter=8`
+  - `hmc_hybrid_local_sweeps=2`
+- active grid:
+  - `16 x 4.5e-05`
+  - `16 x 5e-05`
+  - `16 x 5.5e-05`
+  - `24 x 3.5e-05`
+- current early signal:
+  - `16 x 4.5e-05` already completed `rep0`
+  - `Accept_HMC = 1.0`
+  - `Tot CPU time ≈ 121.6 s`
+  - still provisional until the other grid points and seeds finish
 
 ## How To Read The Unified Overview
 
@@ -265,8 +306,8 @@ This is why explicit `--seed-base-values 50001,51001,52001` is now standard.
 
 Unless the current blocker fails decisively, keep the order:
 
-1. settle `L=6, Nbos=1e5, U2=1000`
-2. promote to `L=8`
+1. finish settling `L=6, Nbos=1e5, U2=1000`
+2. in parallel, finish the imported `L=8` tune and promote it as soon as a retained-window stage is justified
 3. promote to `L=10`
 4. promote to `L=12`
 5. only then revisit whether deeper `beta/dtau` scans are still necessary
