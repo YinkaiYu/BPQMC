@@ -613,6 +613,12 @@ def scan_live_reports(root: Path) -> list[dict[str, str]]:
         live_case = ""
         if stage_json.exists():
             data = json.loads(stage_json.read_text(encoding="utf-8"))
+            cases = data.get("cases") or []
+            if cases:
+                requested = int(cases[0].get("requested_repeats", len(cases[0].get("repeat_runs", []))))
+                completed = len(cases[0].get("repeat_runs", []))
+                if completed >= requested:
+                    continue
             thermal_cut = int(data.get("config_summary", {}).get("thermal_cut", 0))
         elif stage_config_json.exists():
             data = json.loads(stage_config_json.read_text(encoding="utf-8"))
