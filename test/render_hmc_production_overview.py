@@ -47,6 +47,28 @@ def case_sort_key(row: dict[str, object]) -> tuple[int, float, float, float, str
     )
 
 
+def select_focus_cases(
+    representative_stage_cases: list[dict[str, object]],
+    convergence_rows: list[dict[str, object]],
+) -> list[str]:
+    focus_cases: set[str] = set()
+    case_meta: dict[str, tuple[int, float, float, str]] = {}
+    for row in representative_stage_cases:
+        case = str(row.get("case", ""))
+        case_meta[case] = (
+            int(row.get("Lx", 0)),
+            float(row.get("Nbos", 0.0)),
+            float(row.get("U2", 0.0)),
+            case,
+        )
+        if float(row.get("Nbos", 0.0)) >= 1.0e4 or float(row.get("U2", 0.0)) >= 1.0e2:
+            focus_cases.add(case)
+    for row in convergence_rows:
+        if int(row.get("n_points", 0)) > 1:
+            focus_cases.add(str(row.get("case", "")))
+    return sorted(focus_cases, key=lambda case: case_meta.get(case, (0, 0.0, 0.0, case)))
+
+
 def rel_link(target: Path, base_dir: Path) -> str:
     return os.path.relpath(target.resolve(), base_dir.resolve())
 
@@ -767,6 +789,7 @@ def write_report(
                 f"| {row['case']} | {row['label']} | {row['longest_trace']} | {row['window_mode']} | {row['square_ratio']} | {row['ipr_ratio']} |"
             )
     recent_tunes = select_recent_tune_rows(tune_recommended)
+    focus_cases = select_focus_cases(representative_stage_cases, convergence_rows)
     if recent_tunes:
         lines.extend(
             [
@@ -851,12 +874,14 @@ def write_report(
         ]
     )
     for row in convergence_rows:
+        if str(row["case"]) not in focus_cases:
+            continue
         lines.append(
             "| {case} | {observable} | {n_points} | {beta_min:.6g} -> {beta_max:.6g} | {dtau_max:.6g} -> {dtau_min:.6g} | {rel_spread:.6e} | {rel_last_minus_first:.6e} |".format(
                 **row
             )
         )
-    for case in sorted({str(row["case"]) for row in stage_cases}):
+    for case in focus_cases:
         case_tag = safe_tag(case)
         lines.extend(
             [
