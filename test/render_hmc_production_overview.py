@@ -672,7 +672,7 @@ def scan_live_reports(root: Path) -> list[dict[str, str]]:
 
 
 def select_best_live_reports(live_reports: list[dict[str, str]]) -> list[dict[str, str]]:
-    window_rank = {"post-cut": 0, "mixed": 1, "pre-cut": 2}
+    window_rank = {"post-cut": 0, "mixed": 0, "pre-cut": 1}
     best_by_case: dict[str, dict[str, str]] = {}
     for row in live_reports:
         case = str(row.get("case", "")).strip()
