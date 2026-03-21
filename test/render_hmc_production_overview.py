@@ -672,6 +672,7 @@ def scan_live_reports(root: Path) -> list[dict[str, str]]:
 
 
 def select_best_live_reports(live_reports: list[dict[str, str]]) -> list[dict[str, str]]:
+    window_rank = {"post-cut": 0, "mixed": 1, "pre-cut": 2}
     best_by_case: dict[str, dict[str, str]] = {}
     for row in live_reports:
         case = str(row.get("case", "")).strip()
@@ -679,7 +680,7 @@ def select_best_live_reports(live_reports: list[dict[str, str]]) -> list[dict[st
             continue
         current = best_by_case.get(case)
         candidate_score = (
-            0 if row.get("window_mode") == "post-cut" else 1,
+            window_rank.get(str(row.get("window_mode", "")), 3),
             max(float(row.get("square_ratio", 0.0)), float(row.get("ipr_ratio", 0.0))),
             -int(float(row.get("longest_trace", 0))),
             str(row.get("label", "")),
@@ -688,7 +689,7 @@ def select_best_live_reports(live_reports: list[dict[str, str]]) -> list[dict[st
             best_by_case[case] = row
             continue
         current_score = (
-            0 if current.get("window_mode") == "post-cut" else 1,
+            window_rank.get(str(current.get("window_mode", "")), 3),
             max(float(current.get("square_ratio", 0.0)), float(current.get("ipr_ratio", 0.0))),
             -int(float(current.get("longest_trace", 0))),
             str(current.get("label", "")),
