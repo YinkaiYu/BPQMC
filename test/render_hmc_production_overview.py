@@ -5,6 +5,7 @@ import argparse
 import csv
 import json
 import os
+import time
 from collections import defaultdict
 from pathlib import Path
 
@@ -710,6 +711,52 @@ def scan_live_reports(root: Path) -> list[dict[str, str]]:
     return rows
 
 
+def scan_active_stage_configs(root: Path) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    now = time.time()
+    for cfg_path in sorted(root.glob("*/stage_config.json")):
+        stage_root = cfg_path.parent
+        if now - cfg_path.stat().st_mtime > 2.0 * 3600.0:
+            continue
+        live_summary = stage_root / "live_progress" / "summary.json"
+        if live_summary.exists():
+            continue
+        stage_json = stage_root / "production_stage.json"
+        if stage_json.exists():
+            data = json.loads(stage_json.read_text(encoding="utf-8"))
+            cases = data.get("cases") or []
+            if cases:
+                requested = int(cases[0].get("requested_repeats", len(cases[0].get("repeat_runs", []))))
+                completed = len(cases[0].get("repeat_runs", []))
+                if completed >= requested:
+                    continue
+        config = json.loads(cfg_path.read_text(encoding="utf-8"))
+        l_value = int(str(config.get("l_values", "0")).split(",")[0])
+        nbos_value = int(str(config.get("nbos_values", "0")).split(",")[0])
+        u2_value = float(str(config.get("u2_values", "0")).split(",")[0])
+        rows.append(
+            {
+                "label": stage_root.name,
+                "case": f"triangular_L{l_value}_N{nbos_value}_U2_{u2_value:g}",
+                "bins": int(config.get("bins", 0)),
+                "thermal_cut": int(config.get("thermal_cut", 0)),
+                "warm": int(config.get("warm", 0)),
+                "nfrog": int(config.get("hmc_nfrog", 0)),
+                "hmc_dt": float(config.get("hmc_dt", 0.0)),
+                "hmc_hybrid_local_sweeps": int(config.get("hmc_hybrid_local_sweeps", 0)),
+                "updated_epoch": cfg_path.stat().st_mtime,
+            }
+        )
+    rows.sort(
+        key=lambda row: (
+            -float(row.get("updated_epoch", 0.0)),
+            str(row.get("case", "")),
+            str(row.get("label", "")),
+        )
+    )
+    return rows[:6]
+
+
 def select_best_live_reports(live_reports: list[dict[str, str]]) -> list[dict[str, str]]:
     window_rank = {"post-cut": 0, "mixed": 0, "pre-cut": 1}
     best_by_case: dict[str, dict[str, str]] = {}
@@ -745,6 +792,7 @@ def write_report(
     tune_recommended: list[dict[str, object]],
     convergence_rows: list[dict[str, object]],
     live_reports: list[dict[str, str]],
+    active_stage_configs: list[dict[str, object]],
 ) -> None:
     def fill_hmc_defaults(row: dict[str, object]) -> dict[str, object]:
         row.setdefault("hmc_mass_spatial_uniform", 0.0)
@@ -893,6 +941,25 @@ def write_report(
                     **row
                 )
             )
+    if active_stage_configs:
+        lines.extend(
+            [
+                "",
+                "## Active Running Stage Jobs",
+                "",
+                "These stage jobs have already written `stage_config.json`, but they have not yet produced a live trace or a partial collected summary.",
+                "They are listed here so the frontier queue stays visible from this one report during long warm-up periods.",
+                "",
+                "| label | case | bins | cut | warm | nfrog | dt | hybrid_local |",
+                "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for row in active_stage_configs:
+            lines.append(
+                "| {label} | {case} | {bins} | {thermal_cut} | {warm} | {nfrog} | {hmc_dt:.6g} | {hmc_hybrid_local_sweeps} |".format(
+                    **row
+                )
+            )
     if recent_live_reports:
         lines.extend(
             [
@@ -1013,6 +1080,7 @@ def main() -> int:
 
     stage_jsons, tune_jsons = scan_summaries(root)
     live_reports = scan_live_reports(root)
+    active_stage_configs = scan_active_stage_configs(root)
     stage_cases, stage_obs, stage_samples = load_stage_rows(stage_jsons)
     representative_stage_obs = select_representative_stage_rows(stage_cases, stage_obs)
     tune_candidates, tune_recommended = load_tune_rows(tune_jsons)
@@ -1102,7 +1170,7 @@ def main() -> int:
             render_case_relative_trend_plot(representative_stage_obs, case, observable, "dtau", output_dir / f"trend_{case_tag}_{observable}_relative_vs_dtau.png")
         render_trace_plot(stage_samples, case, "squareOcc", output_dir / f"trace_{case_tag}_squareOcc.png")
         render_trace_plot(stage_samples, case, "IPR", output_dir / f"trace_{case_tag}_IPR.png")
-    write_report(output_dir, stage_cases, stage_obs, tune_recommended, convergence_rows, live_reports)
+    write_report(output_dir, stage_cases, stage_obs, tune_recommended, convergence_rows, live_reports, active_stage_configs)
     return 0
 
 
