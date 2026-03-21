@@ -35,11 +35,20 @@ The single merged entry point for accumulated production results is
 That same `report.md` now also carries a `## Current Representative Stage Per Case`
 section for the current best retained-window stage at each fixed `(L, Nbos, U2)`,
 plus a `## Live Progress` section for in-flight large-`U2` stages.
+Older per-case history tables have been removed from that merged report; it is now intended
+to be the only routine human-facing status page during the production ramp.
 The live section is intentionally conservative: it reports the worst per-run `drift/span`
 among the currently visible repeats, not an average across runs.
 The current `U2=1000` lead is also experimenting with
 `--hmc-hybrid-local-sweeps`, which inserts a small number of local Metropolis sweeps
 between HMC proposals.
+At the moment, the representative `U2=1000` workstation rung is
+`L=6, Nbos=1e4, beta=32, dtau=0.01` with
+`mass=16`, `uniform_mass=0.25`,
+`shell_map=0.125,0.125,0.25,0.25,0.5,0.5`,
+`jitter=8`, `hybrid_local_sweeps=2`,
+`nfrog=24`, `dt=3.5e-05`, and a formal
+`2048/1024/1024`, `3/3 stable_window` stage.
 
 Run a triangular-lattice HMC smoke test in a fresh temporary directory:
 
@@ -191,6 +200,10 @@ Key subcommands:
 - `benchmark`: legacy direct local-vs-HMC comparison, kept only as an archived-style helper
 - `render_hmc_live_progress.py`: render Markdown + PNG traces directly from an in-flight
   stage `runs/` tree before a repeat has finished
+- current promotion rule of thumb:
+  start from the representative geometry already listed at the top of
+  `data/triangular_hmc_production/overview/report.md`, then move only one axis at a time
+  in `(Nbos, U2, L, beta, dtau)`
 
 Optional production preconditioning knob:
 

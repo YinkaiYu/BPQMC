@@ -794,7 +794,7 @@ def write_report(
             "## Observable Trends",
             "",
             "These plots are the main place to judge whether `squareOcc` and `IPR` are already converged in `beta` or `dtau`.",
-            "The combined plots are only a quick map. The per-case sections below are the ones to trust when different parameter points sit on very different absolute scales.",
+            "The combined plots are only a quick map. Read the per-case plots below when different parameter points sit on very different absolute scales.",
             "",
             "### squareOcc",
             "",
@@ -816,7 +816,7 @@ def write_report(
             "",
             "## Per-Case Convergence Summary",
             "",
-            "This table compresses each fixed `(L, Nbos, U2)` ladder into relative changes of `squareOcc` and `IPR` across the available `beta/dtau` points.",
+            "This table compresses each fixed `(L, Nbos, U2)` ladder into relative changes of `squareOcc` and `IPR` across the available representative `beta/dtau` points.",
             "`rel spread` is `(max(mean) - min(mean)) / |first mean|`; `last-first` is `(last mean - first mean) / |first mean|`.",
             "",
             "| case | observable | n points | beta range | dtau range | rel spread | last-first |",
@@ -834,24 +834,7 @@ def write_report(
         lines.extend(
             [
                 "",
-                f"## Case Summary: {case}",
-                "",
-                "| label | beta | dtau | repeats | bins | cut | warm | samples/post | max drift | repeat span | nfrog | dt | mass | m_uniform | m_lowk | lowk_shells | m_midk | midk_shells | m_shell1 | m_shell2 | acceptance | tau_int(doubleOcc) | ESS/sec | status |",
-                "| --- | ---: | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
-            ]
-        )
-        case_rows = [row for row in stage_cases if str(row["case"]) == case]
-        for row in sorted(case_rows, key=lambda item: (float(item["beta"]), float(item["dtau"]), str(item["label"]))):
-            row = fill_hmc_defaults(dict(row))
-            lines.append(
-                "| {label} | {beta:.6g} | {dtau:.6g} | {completed_repeats}/{requested_repeats} | {bins} | {thermal_cut} | {warm} | {trace_samples_mean:.0f}/{post_thermal_samples_mean:.0f} | {gate_drift_ratio_max:.3f} | {gate_repeat_span_ratio:.3f} | {nfrog} | {hmc_dt:.6g} | {hmc_mass:.6g} | {hmc_mass_spatial_uniform:.6g} | {hmc_mass_spatial_lowk:.6g} | {hmc_mass_spatial_lowk_shells:.0f} | {hmc_mass_spatial_midk:.6g} | {hmc_mass_spatial_midk_shells:.0f} | {hmc_mass_spatial_shell1:.6g} | {hmc_mass_spatial_shell2:.6g} | {acceptance_mean:.3f} | {tau_int_doubleOcc_mean:.3f} | {ess_per_sec_doubleOcc_mean:.3f} | {status} |".format(
-                    **row
-                )
-            )
-        lines.extend(
-            [
-                "",
-                f"## Trends: {case}",
+                f"## Case Trends: {case}",
                 "",
                 f"![{case} squareOcc vs beta](trend_{case_tag}_squareOcc_vs_beta.png)",
                 "",
@@ -869,7 +852,7 @@ def write_report(
                 "",
                 f"![{case} relative IPR vs dtau](trend_{case_tag}_IPR_relative_vs_dtau.png)",
                 "",
-                f"## Traces: {case}",
+                f"## Representative Traces: {case}",
                 "",
                 f"![{case} squareOcc trace](trace_{case_tag}_squareOcc.png)",
                 "",

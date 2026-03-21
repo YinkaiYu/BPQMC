@@ -85,43 +85,25 @@ The unified entry point for the accumulated production results is now:
 
 Current blocker snapshot:
 
-- `L = 6`, `Nbos = 1e4`, `U2 = 1000`
-- the best static `shell-map A + jitter` geometries are still `strong_drift`
-- active replacement path is now `shell-map A + jitter = 8 + hybrid local sweeps`
-  - static reference geometry:
-    - `mass = 16`
-    - `uniform_mass = 0.25`
-    - `shell_map = 0.125,0.125,0.25,0.25,0.5,0.5`
-  - current best completed retained-window branch:
-    - `hybrid_local_sweeps = 2`
-    - `nfrog = 24`
-    - `dt = 3.5e-05`
-    - completed `512 / 256 / 32` stage now still ends as `strong_drift`:
-      - `squareOcc/IPR drift/span max ≈ 0.621`
-      - retained `repeat span ≈ 1.312`
-      - `acceptance ≈ 0.993`
-    - completed deeper rerun:
-      - `1024 / 512 / 512`
-      - current formal result in `overview/report.md`:
-        - `3/3` repeats collected
-        - case status `slow_drift`
-        - `squareOcc/IPR drift/span max ≈ 0.208`
-        - retained `repeat span ≈ 0.462`
-        - `acceptance ≈ 0.991`
-    - active deeper rerun:
-      - `2048 / 1024 / 1024`
-      - same explicit seed-family block `50001,51001,52001`
-  - current best short-tune follow-up:
-    - `hybrid_local_sweeps = 2`
-    - aggressive retune currently favors:
-      - `nfrog = 16`
-      - `dt = 5e-05`
-      - `acceptance ≈ 0.979`
-      - `tau_int(doubleOcc) ≈ 10.731`
-      - `ESS/sec ≈ 0.085`
-    - retained-window follow-up on `16 x 5e-05` has now been launched
-  - `hybrid_local_sweeps = 1` remains a live comparison branch, but it is no longer the
-    leading one in the unified overview
+- `L = 6`, `Nbos = 1e5`, `U2 = 1000`
+- the previous blocker `L = 6`, `Nbos = 1e4`, `U2 = 1000` now has a formal
+  `3/3 stable_window` representative branch in the unified overview:
+  - `mass = 16`
+  - `uniform_mass = 0.25`
+  - `shell_map = 0.125,0.125,0.25,0.25,0.5,0.5`
+  - `jitter = 8`
+  - `hybrid_local_sweeps = 2`
+  - `nfrog = 24`
+  - `dt = 3.5e-05`
+  - `2048 / 1024 / 1024`
+  - `squareOcc/IPR drift/span max ≈ 0.023`
+  - retained `repeat span ≈ 0.209`
+  - `acceptance ≈ 0.988`
+  - `tau_int(doubleOcc) ≈ 0.552`
+  - `ESS/sec ≈ 0.581`
+- the current promotion task is therefore no longer to rescue `U2 = 1000` at `Nbos = 1e4`,
+  but to carry this shell-map-plus-hybrid geometry to the next production rung and check
+  whether its retained-window stability survives larger `Nbos`
 
 Current healthy ladder:
 
@@ -157,76 +139,50 @@ Current next rung:
   - `L=6`, `Nbos=1e4`, `U2=300`
     - conservative short-tune winner: residual mass `m=16`, uniform mass `mu=1`,
       `nfrog=28`, `dt=0.0005`, jitter `=2`
-    - current long stage:
-      [l6_n1e4_u3e2_beta32_dtau1em2_stage_m16_mu1_nf28_dt5em4_diag1024](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u3e2_beta32_dtau1em2_stage_m16_mu1_nf28_dt5em4_diag1024)
-    - current result:
-      - `overall_status = needs_review`
-      - case status `slow_drift`
-      - `Accept_HMC ≈ 0.986 / 0.979`
-      - `squareOcc/IPR drift/span max ≈ 0.401`
-      - retained repeat-span ratio `≈ 0.055`
-    - deeper formal stage:
-      [l6_n1e4_u3e2_beta32_dtau1em2_stage_m16_mu1_nf28_dt5em4_diag2048](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/l6_n1e4_u3e2_beta32_dtau1em2_stage_m16_mu1_nf28_dt5em4_diag2048)
-    - current deeper-stage reading:
-      - the first completed repeat at `2048 / 1024 / 1024` already gives a formal
-        `stable_window` summary, with `squareOcc/IPR drift/span max ≈ 0.019`
-      - the active task is now to finish the missing repeat and check whether the
-        cross-repeat retained-window mismatch stays small
+    - the deeper `2048 / 1024 / 1024` rerun is now the representative branch in the
+      unified overview and should be treated as the production-side reference before
+      larger-`Nbos` promotion
   - `L=6`, `Nbos=1e4`, `U2=1000`
     - current handoff summary only:
-      - old scalar/uniform-only, shell-by-shell, widened grouped low-|k|, and grouped-`midk`
-        paths are all historical and no longer useful for day-to-day handoff; the
-        current unified status should be read from
+      - old scalar/uniform-only, shell-by-shell, widened grouped low-|k|, grouped-`midk`,
+        and non-hybrid shell-map branches are all historical and should no longer drive
+        day-to-day decisions; the current unified status should be read from
         [data/triangular_hmc_production/overview/report.md](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/overview/report.md)
-      - current active geometry class:
+      - current representative geometry class:
         - explicit shell map `0.125,0.125,0.25,0.25,0.5,0.5`
         - `uniform_mass = 0.25`
         - `jitter = 8`
         - hybrid local sweeps between HMC trajectories
-      - current best completed partial retained-window branch:
-        - `hybrid_local_sweeps = 2`
-        - `nfrog = 16`
-        - `dt = 0.00005`
-        - `1024 / 512 / 512`
-        - explicit seed families `50001, 51001, 52001`
-        - `2/3` collected
-        - formal `stable_window`
-        - `squareOcc/IPR drift/span max ≈ 0.068`
-        - retained repeat-span ratio `≈ 0.216`
-        - `acceptance ≈ 0.972`
-        - `tau_int(doubleOcc) ≈ 0.98`
-        - `ESS/sec ≈ 0.411`
-      - deeper completed comparison branch:
-        - `hybrid_local_sweeps = 2`
-        - `nfrog = 24`
-        - `dt = 0.000035`
-        - `1024 / 512 / 512`
-        - `3/3` collected
-        - formal `slow_drift`
-        - `squareOcc/IPR drift/span max ≈ 0.208`
-        - retained repeat-span ratio `≈ 0.462`
-      - current best deeper in-flight rerun:
+      - current representative retained-window branch:
         - `hybrid_local_sweeps = 2`
         - `nfrog = 24`
         - `dt = 0.000035`
         - `2048 / 1024 / 1024`
-        - current live post-cut `squareOcc/IPR drift/span ≈ 0.006`
-      - aggressive control branch:
-        - `hybrid_local_sweeps = 4`
-        - `nfrog = 12`
-        - `dt = 0.00006`
-        - current tune recommendation:
-          - `acceptance ≈ 0.979`
-          - `tau_int(doubleOcc) ≈ 10.659`
-          - `ESS/sec ≈ 0.072`
+        - explicit seed families `50001, 51001, 52001`
+        - formal `stable_window`
+        - `3/3` collected
+        - `squareOcc/IPR drift/span max ≈ 0.023`
+        - retained repeat-span ratio `≈ 0.209`
+        - `acceptance ≈ 0.988`
+        - `tau_int(doubleOcc) ≈ 0.552`
+        - `ESS/sec ≈ 0.581`
+      - faster but less robust comparison branches:
+        - `hybrid_local_sweeps = 2`
+        - `nfrog = 16`
+        - `dt = 0.00005`
+        - `1024 / 512 / 512`
+        - `3/3` collected
+        - formal `strong_drift`
+      - the next active promotion task is now `Nbos = 1e5` on top of this geometry,
+        not more shallow rescue work on the older `Nbos = 1e4` branches
 Current main blocker:
 
 - the scalar-mass `L=6`, `Nbos=1e4`, `U2=1`, `beta=32`, `dtau=0.01` rung is no longer the
   main blocker; it has now been converted into a usable preconditioned base geometry
 - current production blocker is the higher-`U2` ladder itself:
-  - the immediate blocker rung is now `L=6`, `Nbos=1e4`, `U2=1000`
-  - the only active workstation lead worth tracking day-to-day is the shell-map plus
-    hybrid-local route summarized above
+  - the immediate blocker rung is now `L=6`, `Nbos=1e5`, `U2=1000`
+  - the active workstation lead to reuse is the shell-map-plus-hybrid representative
+    branch summarized above
   - the authoritative live status is the merged
     [data/triangular_hmc_production/overview/report.md](/mnt/c/users/newton/documents/ligroupiop/2408_bosonsignproblem/code_bpqmc/data/triangular_hmc_production/overview/report.md)
   - `L=6`, `Nbos=1e4`, `U2=300` is still active, but its deeper `2048 / 1024 / 1024`

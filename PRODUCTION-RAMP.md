@@ -65,6 +65,17 @@ It is intentionally shorter and more action-oriented than `HMC-REFERENCE.md`.
     - `shell1_mass = 0`
     - `nfrog = 20`
     - `dt = 0.001`
+- `L = 6`, `Nbos = 1e4`, `U2 = 1000`
+  - current representative hybrid shell-map winner:
+    - `mass = 16`
+    - `uniform_mass = 0.25`
+    - `shell_map = 0.125,0.125,0.25,0.25,0.5,0.5`
+    - `jitter = 8`
+    - `hybrid_local_sweeps = 2`
+    - `nfrog = 24`
+    - `dt = 0.000035`
+    - `2048 / 1024 / 1024`
+    - formal `3/3 stable_window`
 
 ## Active Rungs
 
@@ -82,182 +93,52 @@ It is intentionally shorter and more action-oriented than `HMC-REFERENCE.md`.
       `1/2` retained-window `stable_window` summary
     - the missing repeat still needs to be completed before `U2 = 300` can be treated as a fully
       settled representative rung
-    - promotion to `U2 = 1e3` should wait for that deeper `2/2` result
+    - this rung is no longer the main blocker; `U2 = 1e3` already has a healthier representative branch
 - `L = 6`, `Nbos = 1e4`, `U2 = 1e3`
-  - the old scalar/uniform-only reference rung
-    `m = 16`, `mu = 1`, `mk = 0`, `nfrog = 20`, `dt = 0.0004`
-    is now closed as `strong_drift`
-  - shell1-only replacement path:
-    - `mk = 1` is closed as too aggressive
-    - completed `mk = 4` and `mk = 8` `1024 / 512 / 512` stages are both still `strong_drift`
-  - current active replacement path:
-    - keep `mass = 16`
-    - keep `uniform_mass = 1`
-    - shell-by-shell probes are now effectively closed:
-      - first completed shell2 family:
-        - `shell1_mass = 8`
-        - `shell2_mass = 4`
-        - completed `warm=0` and deeper stages are both still `strong_drift`
-      - lighter shell2 follow-up:
-        - `shell1_mass = 4`
-        - `shell2_mass = 2`
-        - grid:
-          - `12 x 0.0003`
-          - `16 x 0.00025`
-          - `20 x 0.0002`
-          - `24 x 0.00015`
-        - all candidates still kept `acceptance = 1` with huge positive `DeltaH`
-    - current active probe:
-      - broader combined low-|k| split:
-        - `lowk_mass = 4`
-        - grid:
-          - `12 x 0.0003`
-          - `16 x 0.00025`
-          - `20 x 0.0002`
-          - `24 x 0.00015`
-        - completed `warm=0` stages are now both `strong_drift`
-    - current completed broader-family leads:
-      - `lowk_mass = 2`
-        - tune winner: `16 x 0.0002`
-        - moving-family stages on `51001` / `52001` still remain `strong_drift`
-        - frozen-family stage on `50001` remains `stuck_or_invalid`
-      - `lowk_mass = 1`
-        - tune winner: `20 x 0.00012`
-        - completed moving-family stages at `51001` / `52001` still remain `strong_drift`
-        - partial three-family `256 / 128 / 32` stage also remains `strong_drift`
-    - completed widened grouped low-|k| stages:
-      - `lowk_mass = 0.5`, `lowk_shells = 4`, retained-window stage `28 x 0.00005`
-        now completes `3/3` as `strong_drift`
-      - `lowk_mass = 0.25`, `lowk_shells = 4`, retained-window stage `28 x 0.000035`
-        now also completes `3/3` as `strong_drift`
-      - widening to `lowk_shells = 5` only made the short tune more conservative,
-        with much worse `ESS/sec`
-    - completed four-shell light-uniform lead:
-      - `uniform_mass = 0.5`
-      - `lowk_mass = 0.25`
-      - `lowk_shells = 4`
-      - retained-window stage `24 x 0.00004`
-      - now formally `strong_drift`
-      - `squareOcc/IPR drift/span max ≈ 0.772`
-      - retained repeat-span ratio `≈ 0.414`
-    - widened grouped low-|k| follow-up:
-      - `uniform_mass = 0.5`
-      - `lowk_mass = 0.25`
-      - `lowk_shells = 6`
-      - best completed tune point remains `20 x 0.00004`
-      - this wider grouped block only became more conservative and slower
-    - grouped-`midk` follow-ups are now also formally `strong_drift`:
-      - `midk_mass = 1`, `midk_shells = 2`
-        - `20 x 0.00004`
-        - `24 x 0.000035`
-      - lighter grouped-`midk` follow-up:
-        - `midk_mass = 0.5`, `midk_shells = 2`
-        - partial retained-window stage on `24 x 0.000035` is still `strong_drift`
-    - current active probe:
-      - keep `mass = 16`
-      - keep the explicit shell-map profile
-        `0.125,0.125,0.25,0.25,0.5,0.5`
-      - current static shell-map branches are now all `strong_drift`
-      - current retained-window lead is now the hybrid-local branch:
-        - `uniform_mass = 0.25`
-        - `jitter = 8`
-        - explicit seed family block `50001, 51001, 52001`
-        - current best completed retained-window branch:
-          - `hybrid_local_sweeps = 2`
-          - `nfrog = 16`
-          - `dt = 0.00005`
-          - current `1024 / 512 / 512` partial stage:
-            - `2/3` collected
-            - `stable_window`
-            - `squareOcc/IPR drift/span max ≈ 0.068`
-            - retained `repeat span ≈ 0.216`
-            - `acceptance ≈ 0.972`
-            - `tau_int(doubleOcc) ≈ 0.98`
-            - `ESS/sec ≈ 0.411`
-          - the older deeper completed reference is still useful:
-            - `hybrid_local_sweeps = 2`
-            - `nfrog = 24`
-            - `dt = 0.000035`
-            - completed `1024 / 512 / 512` stage:
-              - `3/3` collected
-              - `slow_drift`
-              - `squareOcc/IPR drift/span max ≈ 0.208`
-              - retained `repeat span ≈ 0.462`
-        - current short-tune follow-up:
-          - `hybrid_local_sweeps = 4`
-          - aggressive retune currently favors:
-            - `nfrog = 12`
-            - `dt = 0.00006`
-            - `acceptance ≈ 0.979`
-            - `tau_int(doubleOcc) ≈ 10.659`
-            - `ESS/sec ≈ 0.072`
-          - retained-window follow-up on `12 x 0.00006` has now also been launched
-        - current best deeper in-flight rerun:
-          - `hybrid_local_sweeps = 2`
-          - `nfrog = 24`
-          - `dt = 0.000035`
-          - `2048 / 1024 / 1024`
-          - current live post-cut `squareOcc/IPR drift/span ≈ 0.006`
+  - the historical scalar/uniform-only, shell-by-shell, grouped low-|k|, grouped-`midk`,
+    and non-hybrid shell-map ladders are now closed as references only
+  - the current representative geometry is:
+    - `mass = 16`
+    - `uniform_mass = 0.25`
+    - `shell_map = 0.125,0.125,0.25,0.25,0.5,0.5`
+    - `jitter = 8`
+    - `hybrid_local_sweeps = 2`
+    - `nfrog = 24`
+    - `dt = 0.000035`
+    - `2048 / 1024 / 1024`
+    - formal `3/3 stable_window`
+    - `squareOcc/IPR drift/span max ≈ 0.023`
+    - retained `repeat span ≈ 0.209`
+    - `acceptance ≈ 0.988`
+    - `ESS/sec ≈ 0.581`
+  - the faster alternatives
+    - `hyb2, 16 x 0.00005, 1024/512/512`
+    - `hyb4, 12 x 0.00006, 1024/512/512`
+    remain useful controls but both end as drifting comparisons rather than final representatives
 
 ## Immediate Next Steps
 
-1. Finish the deeper `U2 = 300` long stage to a full `2/2` repeat set and re-check
-   `squareOcc` / `IPR` retained-window agreement in the unified overview report.
-2. Finish the current `hybrid_local_sweeps = 2`, `16 x 0.00005`, `1024 / 512 / 512`
-   stage to a full `3/3` repeat set and verify that the present partial
-   `stable_window (max drift ≈ 0.068, repeat span ≈ 0.216)` survives the third family.
-3. Finish the deeper `hybrid_local_sweeps = 2`, `24 x 0.000035`, `2048 / 1024 / 1024`
-   rerun and test whether the current live post-cut `≈ 0.006` remains small after the
-   full first repeat and then across additional families.
-4. Use the newly launched `hybrid_local_sweeps = 4`, `12 x 0.00006`
-   stage as the aggressive control branch against those two `hyb2` lines.
-5. Keep the broader Fourier mass-map direction in reserve, but do not widen grouped `lowk`
-   / `midk` bands any further unless the hybrid shell-map route clearly fails.
-6. Compare the current broader low-|k| probe against the closed bad references:
-   - `mk = 0`, `20 x 0.0004`
-   - shell1-only `mk = 4`, `24 x 0.0002`
-   - shell1-only `mk = 8`, `24 x 0.00025`
-   - first shell2 family `mk1 = 8`, `mk2 = 4`
-   - lighter shell2 follow-up `mk1 = 4`, `mk2 = 2`
-   - combined low-|k| `m_lowk = 4`
-   - combined low-|k| `m_lowk = 2`
-   - combined low-|k| `m_lowk = 1`
-   - closed three-shell combined low-|k| `m_lowk = 0.5`
-   - widened combined low-|k| `m_lowk = 0.5`, `lowk_shells = 4`
-   - widened combined low-|k| `m_lowk = 0.25`, `lowk_shells = 4`
-   - low-|k| plus lighter uniform mode
-     `mu = 0.5`, `m_lowk = 0.25`, `lowk_shells = 4`
-   - widened grouped low-|k| follow-up
-     `mu = 0.5`, `m_lowk = 0.25`, `lowk_shells = 6`
-   - grouped-`midk` follow-ups
-     `mu = 0.5`, `m_lowk = 0.25`, `lowk_shells = 4`,
-     `m_midk = 1 or 0.5`, `midk_shells = 2`
-   - first explicit shell-map follow-up
-     `mu = 0.5`, `shell_map = 0.125,0.125,0.25,0.25,0.5,0.5`
-   - current active hybrid follow-up
-     `mu = 0.25`, `shell_map = 0.125,0.125,0.25,0.25,0.5,0.5`,
-     `jitter = 8`, `hybrid_local_sweeps = 1 or 2`
-6. If `U2 = 300` stays healthy at `2048 / 1024 / 1024`, keep that geometry as the
-   representative preconditioned rung and use it as the production-side reference.
-7. Only after `U2 = 1e3` has at least a partially healthy geometry should the ramp
-   move to larger `Nbos` or larger `L`.
+1. Start the next production promotion on top of the new `U2 = 1000` representative branch:
+   - keep `L = 6`
+   - raise `Nbos` from `1e4` to `1e5`
+   - reuse the `hyb2` shell-map geometry as the first imported guess
+2. Keep `U2 = 300` in the background only as a cross-check reference; it is no longer the
+   pacing item for the whole ramp.
+3. If `Nbos = 1e5`, `U2 = 1000` remains stage-stable at `L = 6`, decide whether the next
+   promotion is `L = 8` or `L = 12` before deepening `beta/dtau`.
+4. Treat the current `hyb4` and faster `hyb2` branches as control geometries only.
+   Do not let them replace the `hyb2, 24 x 0.000035, 2048 / 1024 / 1024` representative branch
+   unless they also survive full retained-window collection.
+5. Keep the broader Fourier mass-map direction in reserve, but do not reopen the older
+   shell-only or grouped-band families unless the imported `Nbos = 1e5` promotion clearly fails.
 
 ## Current Early-Trace Reading
 
-- `U2 = 1e3`, old closed bad reference:
-  - `mk = 0`, `20 x 0.0004`
-  - completed long-stage `squareOcc` head-to-tail drift/span is about `0.60`
-- `U2 = 1e3`, shell1-only completed stages:
-  - `mk = 4`, `24 x 0.0002`
-  - `mk = 8`, `24 x 0.00025`
-  - both still end as `strong_drift`
-- `U2 = 1e3`, first shell2 family:
-  - `mk1 = 8`, `mk2 = 4`
-  - short-tune winner: `12 x 0.0003`
-  - completed `warm=0` stage: `strong_drift`, `drift/span ≈ 0.762`
-  - completed deeper stage: `strong_drift`, `drift/span ≈ 0.744`
-  - aggressive follow-up still keeps `acceptance = 1`
-- `U2 = 1e3`, lighter shell2 follow-up:
+- `U2 = 1e3`, current retained-window lesson:
+  - the first clearly reusable geometry is not a static Fourier-mass profile alone
+  - the surviving branch is the hybrid shell-map route
+  - deeper retained windows mattered more than shallow `512 / 256 / 32` scans:
+    the same geometry only looked truly healthy once it was pushed to `2048 / 1024 / 1024`
   - `mk1 = 4`, `mk2 = 2`
   - grid:
     - `12 x 0.0003`

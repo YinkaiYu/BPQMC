@@ -120,7 +120,7 @@ The resulting report lives at:
 
 - `data/triangular_hmc_production/overview/report.md`
 - that same `report.md` now starts with `## Current Representative Stage Per Case`
-  before the full historical stage table
+  and no longer carries the old full historical stage tables
 - the in-flight large-`U2` live links are now also folded into that same `report.md` under `## Live Progress`
 - that live section now reports the worst per-run `drift/span` currently visible, so seed-family
   differences are not hidden by averaging
@@ -161,25 +161,14 @@ The immediate next production rungs are:
 - `L=6, Nbos=1e4, U2=100`, `mass=16`, `uniform_mass=1`, `20 x 0.001`, current long-stage `rep0` is healthy
 - `L=6, Nbos=1e4, U2=300`, `mass=16`, `uniform_mass=1`, `28 x 0.0005`, stage launched after the conservative retune
 - `L=6, Nbos=1e4, U2=1000` is the current blocker:
-  the old scalar/uniform-only `20 x 0.0004` reference stage is now `strong_drift`,
-  shell1-only `mk=4` and `mk=8` completed stages are also now `strong_drift`,
-  the first `shell2` family `mk1=8`, `mk2=4` is also now `strong_drift`,
-  the lighter `shell2` follow-up `mk1=4`, `mk2=2` also never produced a selective tune window,
-  the first combined low-|k| family `m_lowk=4` is also now `strong_drift`,
-  the completed three-shell broader-family ladder `m_lowk=2 -> 1 -> 0.5` is also still `strong_drift`,
-  grouped-`midk` follow-ups are now also formally `strong_drift`,
-  and the current active replacement path is the explicit shell-map preconditioner
-  `shell_map=0.125,0.125,0.25,0.25,0.5,0.5` plus `jitter=8`.
-  The current best completed partial retained-window branch is now
-  `hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.00005`;
-  the `1024/512/512` stage is currently `2/3 stable_window` with
-  `squareOcc/IPR drift/span≈0.068` and `repeat span≈0.216`.
-  The deeper completed comparison branch is still
-  `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
-  with `1024/512/512` now `3/3 slow_drift`,
-  `squareOcc/IPR drift/span≈0.208`, `repeat span≈0.462`.
-  The current best live deeper rerun is the same `hyb2 nf24` geometry at
-  `2048/1024/1024`, currently showing post-cut live
-  `squareOcc/IPR drift/span≈0.006`.
-  An aggressive control branch has also been launched at
-  `hybrid_local_sweeps=4`, `nfrog=12`, `dt=0.00006`.
+  this rung now has a formal representative branch rather than only a blocker trace.
+  The current representative geometry is
+  `uniform_mass=0.25`,
+  `shell_map=0.125,0.125,0.25,0.25,0.5,0.5`,
+  `jitter=8`,
+  `hybrid_local_sweeps=2`,
+  `nfrog=24`,
+  `dt=0.000035`,
+  with a `2048/1024/1024`, `3/3 stable_window` stage.
+  The next promotion task is now `Nbos=1e5` on top of this geometry, not more rescue work
+  on the older static Fourier-mass branches.

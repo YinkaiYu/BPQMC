@@ -120,62 +120,34 @@
   - the current next rungs are:
     - `L=6, Nbos=1e4, U2=30`, `mass=16`, `uniform_mass=1`, `nfrog=12`, `dt=0.006`, now `healthy`
     - `L=6, Nbos=1e4, U2=100`, `mass=16`, `uniform_mass=1`, `nfrog=20`, `dt=0.001`, current long-stage `rep0` is `stable_window`
-    - `L=6, Nbos=1e4, U2=300`, `mass=16`, `uniform_mass=1`, `nfrog=28`, `dt=0.0005`, stage launched after a conservative retune
-    - `L=6, Nbos=1e4, U2=1000` is the current blocker:
-      the old scalar/uniform-only `mass=16`, `uniform_mass=1`, `nfrog=20`, `dt=0.0004`
-      reference stage is now formally `strong_drift`
-      `shell1_mass=1` has also been closed as too aggressive
-      shell1-only `shell1_mass=4` and `shell1_mass=8` completed stages are now also closed as `strong_drift`
-      the first `shell2` family `shell1_mass=8`, `shell2_mass=4` is now also closed as `strong_drift`
-      the lighter `shell2` follow-up `shell1_mass=4`, `shell2_mass=2` is no longer the main lead;
-      all cheap candidates still kept `acceptance=1` with huge positive `DeltaH`
-      the first combined low-|k| family `lowk_mass=4` is now also closed as `strong_drift`
-      the completed three-shell broader-family ladder `lowk_mass=2 -> 1 -> 0.5`
-      is also still `strong_drift`
-      the widened grouped low-|k| basis remains the only serious active path, but the
-      `uniform_mass=1` four-shell families `lowk_mass=0.5` and `lowk_mass=0.25`
-      have both now completed as `strong_drift`
-      the completed light-uniform four-shell lead
-      `uniform_mass=0.5`, `lowk_mass=0.25`, `lowk_shells=4`, `nfrog=24`, `dt=0.00004`
-      is now formally `strong_drift` at `2/3` repeats, with
-      `squareOcc/IPR drift/span max≈0.772` and `repeat span≈0.414`
-      widening that grouped low-|k| block to `lowk_shells=6` only made the tune more conservative
-      the grouped-`midk` follow-ups are now also formally `strong_drift`
-      (`midk_mass=1` and `midk_mass=0.5`, both with `midk_shells=2`)
-      the current active lead is now the explicit shell-map plus hybrid-local follow-up:
-      - static reference geometry:
+    - `L=6, Nbos=1e4, U2=300`, `mass=16`, `uniform_mass=1`, `nfrog=28`, `dt=0.0005`, deeper rerun is the representative branch
+    - `L=6, Nbos=1e4, U2=1000` now has a formal representative branch rather than only a blocker:
+      - historical scalar/uniform-only, shell-only, grouped low-|k|, grouped-`midk`,
+        and static shell-map branches are now references only
+      - representative geometry:
         `uniform_mass=0.25`,
-        `shell_map=0.125,0.125,0.25,0.25,0.5,0.5`, `jitter=8`
-      - current best completed partial retained-window branch:
-        `hmc_hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.00005`,
-        `1024/512/512`, currently `2/3 stable_window` with
-        `squareOcc/IPR drift/span≈0.068` and `repeat span≈0.216`
-      - deeper completed comparison branch:
-        `hmc_hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
-        `1024/512/512`, currently `3/3 slow_drift` with
-        `squareOcc/IPR drift/span≈0.208` and `repeat span≈0.462`
-      - current best live deeper rerun:
-        `hmc_hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
-        `2048/1024/1024`, currently showing post-cut live
-        `squareOcc/IPR drift/span≈0.006`
-      - aggressive control branch also launched:
+        `shell_map=0.125,0.125,0.25,0.25,0.5,0.5`,
+        `jitter=8`,
+        `hmc_hybrid_local_sweeps=2`,
+        `nfrog=24`,
+        `dt=0.000035`
+      - representative retained-window stage:
+        `2048/1024/1024`, explicit seed families `50001,51001,52001`,
+        formal `3/3 stable_window`,
+        `squareOcc/IPR drift/span≈0.023`,
+        `repeat span≈0.209`,
+        `acceptance≈0.988`,
+        `ESS/sec≈0.581`
+      - faster comparison branches such as
+        `hmc_hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.00005`
+        and
         `hmc_hybrid_local_sweeps=4`, `nfrog=12`, `dt=0.00006`
-        completed `512/256/32` still ends as `strong_drift`,
-        and the deeper `1024/512/512` rerun is now the best completed branch,
-        `3/3 slow_drift` with `drift/span≈0.208` and `repeat span≈0.462`
-      - current active deeper rerun:
-        `hmc_hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
-        `2048/1024/1024`
-      - current short-tune lead:
-        aggressive retune currently favors
-        `hmc_hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.00005`,
-        with `acceptance≈0.979`, `tau_int≈10.731`, `ESS/sec≈0.085`
-      - `hmc_hybrid_local_sweeps=1` is still running as a comparison branch
-      - explicit seed families:
-        `50001,51001,52001`
+        are still useful controls, but they are not the representative geometry
+    - the current promotion blocker is therefore no longer `Nbos=1e4`;
+      it is the next imported rung `L=6, Nbos=1e5, U2=1000`
   - the merged report entry is `data/triangular_hmc_production/overview/report.md`
   - that unified `report.md` now begins with `## Current Representative Stage Per Case`
-    before the full historical stage table
+    and no longer keeps the old full historical stage table in the main handoff view
   - the merged report now exposes per-case sections plus `bins`, `thermal_cut`, `warm`, and `samples/post`
     so short traces are easier to separate from genuinely deep thermalization runs
   - the merged report also renders per-case relative-change plots and a representative
