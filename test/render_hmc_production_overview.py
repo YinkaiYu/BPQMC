@@ -266,6 +266,22 @@ def select_recent_tune_rows(rows: list[dict[str, object]], limit: int = 4) -> li
     return rows[:limit]
 
 
+def select_recent_partial_stage_rows(rows: list[dict[str, object]], limit: int = 6) -> list[dict[str, object]]:
+    partial_rows = [
+        row for row in rows
+        if int(row.get("completed_repeats", 0)) >= 1
+        and int(row.get("completed_repeats", 0)) < int(row.get("requested_repeats", 0))
+    ]
+    partial_rows.sort(
+        key=lambda row: (
+            -float(row.get("updated_epoch", 0.0)),
+            str(row.get("case", "")),
+            str(row.get("label", "")),
+        )
+    )
+    return partial_rows[:limit]
+
+
 def render_trend_plot(rows: list[dict[str, object]], observable: str, xkey: str, output_path: Path) -> None:
     obs_rows = [row for row in rows if row["observable"] == observable]
     grouped: dict[str, list[dict[str, object]]] = defaultdict(list)
@@ -790,7 +806,28 @@ def write_report(
                 f"| {row['case']} | {row['label']} | {row['longest_trace']} | {row['window_mode']} | {row['square_ratio']} | {row['ipr_ratio']} |"
             )
     recent_tunes = select_recent_tune_rows(tune_recommended)
+    recent_partial_stages = select_recent_partial_stage_rows(stage_cases)
     focus_cases = select_focus_cases(representative_stage_cases, convergence_rows)
+    if recent_partial_stages:
+        lines.extend(
+            [
+                "",
+                "## Active Partial Stage Candidates",
+                "",
+                "These rows have at least one fully collected repeat, but the full requested seed-family set is still in flight.",
+                "They are the most useful bridge between raw live traces and the final representative-stage table.",
+                "",
+                "| label | case | repeats | bins | cut | warm | nfrog | dt | hybrid_local | acceptance | tau_int(doubleOcc) | ESS/sec | max drift | repeat span | status |",
+                "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+            ]
+        )
+        for row in recent_partial_stages:
+            row = fill_hmc_defaults(dict(row))
+            lines.append(
+                "| {label} | {case} | {completed_repeats}/{requested_repeats} | {bins} | {thermal_cut} | {warm} | {nfrog} | {hmc_dt:.6g} | {hmc_hybrid_local_sweeps} | {acceptance_mean:.3f} | {tau_int_doubleOcc_mean:.3f} | {ess_per_sec_doubleOcc_mean:.3f} | {gate_drift_ratio_max:.3f} | {gate_repeat_span_ratio:.3f} | {status} |".format(
+                    **row
+                )
+            )
     if recent_tunes:
         lines.extend(
             [
