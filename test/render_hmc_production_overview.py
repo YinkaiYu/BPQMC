@@ -427,7 +427,7 @@ def render_trace_plot(sample_rows: list[dict[str, object]], case: str, observabl
             reverse=True,
         )[:8]
         grouped = {label: grouped[label] for label in ranked_labels}
-    fig, ax = plt.subplots(figsize=(10.5, 4.8))
+    fig, ax = plt.subplots(figsize=(9.2, 5.6))
     for stage_label, items in sorted(grouped.items()):
         items.sort(key=lambda row: int(row["sample_index"]))
         first = items[0]
@@ -444,10 +444,23 @@ def render_trace_plot(sample_rows: list[dict[str, object]], case: str, observabl
             ax.axvline(cut_index, color=line.get_color(), linestyle="--", linewidth=0.9, alpha=0.45)
     ax.set_xlabel("sample index")
     ax.set_ylabel(observable)
-    ax.set_title(f"{case}: {observable} trace (repeat 0, dashed = configured post-thermal start)")
     ax.grid(alpha=0.25)
-    ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), fontsize=7, borderaxespad=0.0)
-    fig.tight_layout(rect=(0.0, 0.0, 0.72, 1.0))
+    legend_ncol = 1
+    if len(grouped) > 4:
+        legend_ncol = 2
+    if len(grouped) > 8:
+        legend_ncol = 3
+    ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.16),
+        fontsize=6.5,
+        borderaxespad=0.0,
+        ncol=legend_ncol,
+        frameon=False,
+        columnspacing=1.0,
+        handlelength=2.2,
+    )
+    fig.tight_layout(rect=(0.0, 0.08, 1.0, 1.0))
     fig.savefig(output_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
 
