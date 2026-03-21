@@ -705,6 +705,11 @@ def write_report(
         if representative is None:
             filtered_live_reports.append(row)
             continue
+        rep_completed = int(representative.get("completed_repeats", 0))
+        rep_requested = int(representative.get("requested_repeats", rep_completed))
+        if rep_completed < 2 or rep_requested < 2:
+            filtered_live_reports.append(row)
+            continue
         if str(representative.get("status", "")) != "stable_window":
             filtered_live_reports.append(row)
             continue
