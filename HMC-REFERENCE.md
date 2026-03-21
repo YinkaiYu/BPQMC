@@ -196,7 +196,7 @@ Current next rung:
     - `tau_int(doubleOcc) ≈ 18.258`
     - `ESS/sec ≈ 0.048`
     - this branch is conservative and mainly serves as a stable fallback
-  - aggressive seed-pair tune summary:
+  - older aggressive seed-pair tune summary:
     - same shell map, `uniform_mass = 0.25`, `jitter = 8`, `hybrid_local_sweeps = 2`
     - current short-tune winner: `nfrog = 16`, `dt = 6.5e-05`
     - `2/2` short-tune repeats collected
@@ -204,16 +204,25 @@ Current next rung:
     - `tau_int(doubleOcc) ≈ 9.805`
     - `ESS/sec ≈ 0.089`
     - `|DeltaH|_max ≈ 21.145`
-    - this is the current faster lead to validate by long retained-window runs
-  - active retained-window comparison:
-    - conservative control:
-      - `nfrog = 24`, `dt = 3.5e-05`
-      - `1024 / 512 / 512`
+    - this is now only an aggressive comparison branch
+  - current in-flight retained-window lead:
+    - same shell map, `uniform_mass = 0.25`, `jitter = 8`, `hybrid_local_sweeps = 2`
+    - `nfrog = 16`, `dt = 5e-05`
+    - current live branch:
+      - `2048 / 1024 / 1024`
       - explicit seed families `50001, 51001, 52001`
-    - faster candidate:
-      - `nfrog = 16`, `dt = 6.5e-05`
-      - `1024 / 512 / 512`
+      - current live `rep0` is already `post-cut`
+      - current live `squareOcc/IPR drift/span ≈ 0.006`
+    - current deeper confirmation branch:
+      - `4096 / 2048 / 2048`
       - explicit seed families `50001, 51001, 52001`
+      - newly started to test whether the same geometry survives a much deeper retained window
+  - active control comparison:
+    - `hybrid_local_sweeps = 3`
+    - `nfrog = 16`, `dt = 5e-05`
+    - `2048 / 1024 / 1024`
+    - current live `rep0` is also `post-cut`, but still clearly worse
+    - current live `squareOcc/IPR drift/span ≈ 0.033`
 Current main blocker:
 
 - the scalar-mass `L=6`, `Nbos=1e4`, `U2=1`, `beta=32`, `dtau=0.01` rung is no longer the

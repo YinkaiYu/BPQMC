@@ -126,29 +126,35 @@ It is intentionally shorter and more action-oriented than `HMC-REFERENCE.md`.
     - `acceptance ≈ 0.904`
     - `tau_int(doubleOcc) ≈ 27.838`
     - `ESS/sec ≈ 0.012`
-  - active faster candidate:
-    - aggressive short-tune winner:
-      - `nfrog = 16`
-      - `dt = 0.000065`
-      - `acceptance ≈ 0.938`
-      - `tau_int(doubleOcc) ≈ 9.805`
-      - `ESS/sec ≈ 0.089`
+  - current in-flight lead:
+    - same shell-map geometry, `hyb2`
+    - `nfrog = 16`
+    - `dt = 0.00005`
     - active retained-window validation:
-      - `1024 / 512 / 512`
+      - `2048 / 1024 / 1024`
       - explicit seed families `50001,51001,52001`
+      - current live `rep0` already crossed the cut with
+        `squareOcc/IPR drift/span ≈ 0.006`
+    - deeper confirmation branch:
+      - `4096 / 2048 / 2048`
+      - explicit seed families `50001,51001,52001`
+  - active control branches:
+    - `hyb3`, `nfrog = 16`, `dt = 0.00005`, `2048 / 1024 / 1024`
+    - older aggressive `hyb2`, `nfrog = 16`, `dt = 0.000065`, `1024 / 512 / 512`
   - active decision rule:
-    - if `nf16 x 6.5e-05` holds retained-window stability across the three seed families,
-      promote that branch as the new `Nbos = 1e5` representative
-    - otherwise fall back to the slower `nf24 x 3.5e-05` control and deepen there first
+    - first check whether `hyb2, 16 x 0.00005` stays stable across the three seed families
+      at `2048 / 1024 / 1024`
+    - then require the same geometry to survive the deeper `4096 / 2048 / 2048` rerun
+    - keep the slower `nf24 x 3.5e-05` control and `hyb3` comparison alive only as cross-checks
 
 ## Immediate Next Steps
 
 1. Finish the active `Nbos = 1e5`, `U2 = 1000` retained-window comparison:
-   - `hyb2, nf24, dt = 3.5e-05, 1024 / 512 / 512`
-   - `hyb2, nf16, dt = 6.5e-05, 1024 / 512 / 512`
-   - both on explicit seed families `50001,51001,52001`
-2. Promote whichever of those two branches keeps the lower worst-repeat retained drift without
-   collapsing `ESS/sec`.
+   - `hyb2, nf16, dt = 5e-05, 2048 / 1024 / 1024`
+   - `hyb2, nf16, dt = 5e-05, 4096 / 2048 / 2048`
+   - `hyb3, nf16, dt = 5e-05, 2048 / 1024 / 1024`
+   - all on explicit seed families `50001,51001,52001`
+2. Promote `hyb2, 16 x 0.00005` only if the deeper `4096 / 2048 / 2048` rerun stays retained-window stable.
 3. Keep `U2 = 300` in the background only as a cross-check reference; it is no longer the
    pacing item for the whole ramp.
 4. If `Nbos = 1e5`, `U2 = 1000` remains stage-stable at `L = 6`, decide whether the next

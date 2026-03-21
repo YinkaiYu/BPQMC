@@ -454,18 +454,19 @@ The current next production rungs are:
   - the active workstation blocker is now the imported next rung
     `L=6, Nbos=1e5, U2=1000`
   - current active retained-window comparison at that rung:
-    - conservative control:
+    - imported control:
       `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`, `1024/512/512`
-    - faster candidate:
-      `hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.000065`, `1024/512/512`
-      - current best in-flight deeper rerun:
-        `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
-        `2048/1024/1024`, currently showing post-cut live
+    - current in-flight lead:
+      `hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.00005`, `2048/1024/1024`
+      - explicit seed families `50001,51001,52001`
+      - current live `rep0` already `post-cut` with
         `squareOcc/IPR drift/span≈0.006`
-      - aggressive control branch also launched:
-        `hybrid_local_sweeps=4`, `nfrog=12`, `dt=0.00006`
-      - current active deeper rerun:
-        `hybrid_local_sweeps=2`, `nfrog=24`, `dt=0.000035`,
+    - deeper confirmation branch:
+      `hybrid_local_sweeps=2`, `nfrog=16`, `dt=0.00005`, `4096/2048/2048`
+      - explicit seed families `50001,51001,52001`
+    - active control branch:
+      `hybrid_local_sweeps=3`, `nfrog=16`, `dt=0.00005`, `2048/1024/1024`
+      - explicit seed families `50001,51001,52001`
         `2048/1024/1024`
       - short-tune lead:
         aggressive retune currently favors

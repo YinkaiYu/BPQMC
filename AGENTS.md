@@ -149,12 +149,19 @@
         `hyb2`, `nfrog=24`, `dt=0.000035`, `1024/512/512`, single seed `50001`,
         formal `1/1 stable_window`, but still slow
         (`tau_int≈27.838`, `ESS/sec≈0.012`)
-      - current faster validation branch:
-        `hyb2`, `nfrog=16`, `dt=0.000065`, `1024/512/512`,
+      - current in-flight lead:
+        `hyb2`, `nfrog=16`, `dt=0.00005`, `2048/1024/1024`,
+        explicit seed families `50001,51001,52001`,
+        current live `rep0` already `post-cut` with `squareOcc/IPR drift/span≈0.006`
+      - deeper confirmation branch:
+        `hyb2`, `nfrog=16`, `dt=0.00005`, `4096/2048/2048`,
+        explicit seed families `50001,51001,52001`
+      - active control branch:
+        `hyb3`, `nfrog=16`, `dt=0.00005`, `2048/1024/1024`,
         explicit seed families `50001,51001,52001`
       - the current question is no longer “can `U2=1000` move at all?”;
         it is whether the `Nbos=1e5` promotion can keep retained-window stability
-        across seed families without falling back to the slow imported control
+        across seed families and deeper retained windows without falling back to the slow imported control
   - the merged report entry is `data/triangular_hmc_production/overview/report.md`
   - that unified `report.md` now begins with `## Current Representative Stage Per Case`
     and no longer keeps the old full historical stage table in the main handoff view
