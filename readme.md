@@ -151,6 +151,22 @@ Meaning:
 The production scripts expose several HMC preconditioning knobs through environment variables.
 These are usually set by `test/production_hmc.py`, not by hand-editing `paramC_sets.txt`.
 
+The mapping between the Python driver flags and the runtime concepts is:
+
+- `--hmc-mass`
+  - base residual-mode mass, corresponding to `hmc_mass`
+- `--hmc-jitter`
+  - trajectory-length jitter, corresponding to `NfrogJitter`
+- `--hmc-mass-spatial-uniform`
+  - separate mass for the exactly uniform spatial mode
+- `--hmc-mass-spatial-shell-map`
+  - explicit per-shell masses for the first few nonzero triangular momentum shells
+- `--hmc-hybrid-local-sweeps`
+  - number of local sweeps inserted between HMC proposals
+
+In other words, `paramC_sets.txt` still describes the basic HMC integrator,
+while `test/production_hmc.py` is the practical front end used to generate and compare the preconditioned production geometries.
+
 ### `uniform_mass`
 
 `uniform_mass` splits out the strictly spatially uniform mode on each imaginary-time slice and assigns it a different fictitious mass from the residual modes.
@@ -333,13 +349,41 @@ The resulting user-facing progress report is:
 
 - `data/triangular_hmc_production/overview/report.md`
 
+## How To Read The Production Report
+
+The overview intentionally separates short-tune efficiency from long-stage thermalization.
+The most useful fields are:
+
+- `acceptance`
+  - mean HMC acceptance rate
+- `tau_int(doubleOcc)`
+  - integrated autocorrelation time from the short tune or stage repeat summary
+- `ESS/sec`
+  - effective sample rate, useful for comparing candidate geometries at similar physics points
+- `DeltaH_abs_max`
+  - largest observed absolute energy violation in the tune scan; large values are not automatically fatal, but they often warn that the integrator is becoming marginal
+- `max drift`
+  - worst retained-window drift ratio among the gated observables `squareOcc` and `IPR`
+- `repeat span`
+  - mismatch between independent seeds after the retained cut
+
+Practical reading order:
+
+1. in `Current Representative Stage Per Case`, identify the current best retained-window stage for each physics point
+2. in `Final Useful L=6 Conclusions`, read the condensed workstation lessons that are worth reusing
+3. in `Physics Trends Across Nbos And U2`, look at how the observables move across the physical ladder
+4. in `Active Tune Candidates` and `Active Running Stage Jobs`, inspect what is still being tested
+
+For hard points, do not trust short traces by themselves.
+The real gate is whether `squareOcc` and `IPR` stay stable after the retained cut and agree across seed families.
+
 ## Current Production Interpretation
 
 On the present workstation campaign:
 
 - the easy baseline ladder already shows very weak dependence on deeper `beta` / smaller `dtau`
 - the hard production question is now high-`U2`, high-`Nbos` thermalization
-- the active blocker is `triangular, L=6, Nbos=1e5, U2=1000`
+- the exact active blocker changes over time as the size ladder is promoted
 
 The authoritative status of that campaign is intentionally kept out of this README and maintained instead in:
 

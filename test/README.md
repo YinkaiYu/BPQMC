@@ -84,6 +84,15 @@ MPLBACKEND=Agg /home/yyk/conda/envs/notebook/bin/python test/render_hmc_live_pro
   --work-root <stage-root>
 ```
 
+Monitor active stage roots and auto-collect completed repeats:
+
+```bash
+/home/yyk/conda/envs/notebook/bin/python test/monitor_hmc_stage_roots.py \
+  --repo-root . \
+  --root-glob 'data/triangular_hmc_production/<stage-root-pattern>' \
+  --interval-sec 180
+```
+
 ## Important Defaults
 
 - `production_hmc.py tune`
