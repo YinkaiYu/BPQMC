@@ -78,6 +78,15 @@ def resolve_seed_bases(
     return [args.seed_base + base_offset + repeat * args.repeat_seed_step for repeat in range(requested_repeats)]
 
 
+def tune_run_is_complete(run_dir: Path) -> bool:
+    try:
+        info = parse_info_metrics(run_dir)
+        read_scalar_series(run_dir, "doubleOcc")
+    except (FileNotFoundError, KeyError, ValueError):
+        return False
+    return "Accept_HMC" in info and "Tot_CPU_time" in info
+
+
 def format_dt_tag(dt: float) -> str:
     return f"{dt:.9e}".replace("+", "").replace("-", "m").replace(".", "p")
 
@@ -643,6 +652,39 @@ def stage_config_payload(args: argparse.Namespace) -> dict[str, object]:
     }
 
 
+def tune_config_payload(args: argparse.Namespace) -> dict[str, object]:
+    return {
+        "lattice_type": args.lattice_type,
+        "l_values": args.l_values,
+        "nbos_values": args.nbos_values,
+        "u2_values": args.u2_values,
+        "beta": args.beta,
+        "dtau": args.dtau,
+        "bins": args.bins,
+        "warm": args.warm,
+        "repeats": args.repeats,
+        "seed_base": args.seed_base,
+        "seed_step": args.seed_step,
+        "repeat_seed_step": args.repeat_seed_step,
+        "seed_base_values": getattr(args, "seed_base_values", ""),
+        "grid": args.grid,
+        "hmc_jitter": args.hmc_jitter,
+        "hmc_mass": args.hmc_mass,
+        "hmc_mass_spatial_uniform": args.hmc_mass_spatial_uniform,
+        "hmc_mass_spatial_lowk": args.hmc_mass_spatial_lowk,
+        "hmc_mass_spatial_lowk_shells": args.hmc_mass_spatial_lowk_shells,
+        "hmc_mass_spatial_midk": args.hmc_mass_spatial_midk,
+        "hmc_mass_spatial_midk_shells": args.hmc_mass_spatial_midk_shells,
+        "hmc_mass_spatial_shell1": args.hmc_mass_spatial_shell1,
+        "hmc_mass_spatial_shell2": args.hmc_mass_spatial_shell2,
+        "hmc_mass_spatial_shell_map": args.hmc_mass_spatial_shell_map,
+        "hmc_hybrid_local_sweeps": args.hmc_hybrid_local_sweeps,
+        "accept_min": args.accept_min,
+        "accept_max": args.accept_max,
+        "min_run_accept": args.min_run_accept,
+    }
+
+
 def write_stage_config(work_root: Path, args: argparse.Namespace) -> None:
     (work_root / "stage_config.json").write_text(
         json.dumps(stage_config_payload(args), indent=2),
@@ -661,12 +703,36 @@ def load_stage_config_into_args(work_root: Path, args: argparse.Namespace) -> ar
     return args
 
 
+def write_tune_config(work_root: Path, args: argparse.Namespace) -> None:
+    (work_root / "tune_config.json").write_text(
+        json.dumps(tune_config_payload(args), indent=2),
+        encoding="utf-8",
+    )
+
+
+def load_tune_config_into_args(work_root: Path, args: argparse.Namespace) -> argparse.Namespace:
+    config_path = work_root / "tune_config.json"
+    if not config_path.exists():
+        return args
+    payload = json.loads(config_path.read_text(encoding="utf-8"))
+    for key, value in payload.items():
+        if hasattr(args, key):
+            setattr(args, key, value)
+    return args
+
+
 def run_tune_or_collect(args: argparse.Namespace, *, execute: bool) -> int:
+    work_root = Path(args.work_root).resolve()
+    work_root.mkdir(parents=True, exist_ok=True)
+    if execute:
+        write_tune_config(work_root, args)
+    else:
+        args = load_tune_config_into_args(work_root, args)
+    if not str(args.grid).strip():
+        raise ValueError("No tune grid configured. Pass --grid or provide work_root/tune_config.json from the original tune run.")
     configs = build_configs(args)
     grid = parse_grid(args.grid)
     binary = Path(args.binary).resolve()
-    work_root = Path(args.work_root).resolve()
-    work_root.mkdir(parents=True, exist_ok=True)
 
     tuned_cases = []
     csv_rows = []
@@ -692,33 +758,36 @@ def run_tune_or_collect(args: argparse.Namespace, *, execute: bool) -> int:
                     flush=True,
                 )
                 if execute:
-                    prepare_run_dir(
-                        run_dir,
-                        cfg,
-                        is_global=True,
-                        nfrog=nfrog,
-                        hmc_dt=dt,
-                        hmc_jitter=args.hmc_jitter,
-                        hmc_mass=args.hmc_mass,
-                        seed=seed,
-                        binary=binary,
-                    )
-                    run_case(
-                        run_dir,
-                        np_ranks=args.np,
-                        env_overrides=hmc_env_overrides(
-                            args.hmc_mass_spatial_uniform,
-                            args.hmc_mass_spatial_lowk,
-                            args.hmc_mass_spatial_lowk_shells,
-                            args.hmc_mass_spatial_midk,
-                            args.hmc_mass_spatial_midk_shells,
-                            args.hmc_mass_spatial_shell1,
-                            args.hmc_mass_spatial_shell2,
-                            args.hmc_mass_spatial_shell_map,
-                            args.hmc_hybrid_local_sweeps,
-                        ),
-                        run_timeout_sec=args.run_timeout_sec,
-                    )
+                    if tune_run_is_complete(run_dir):
+                        print("    [reuse-complete] finished repeat already present", flush=True)
+                    else:
+                        prepare_run_dir(
+                            run_dir,
+                            cfg,
+                            is_global=True,
+                            nfrog=nfrog,
+                            hmc_dt=dt,
+                            hmc_jitter=args.hmc_jitter,
+                            hmc_mass=args.hmc_mass,
+                            seed=seed,
+                            binary=binary,
+                        )
+                        run_case(
+                            run_dir,
+                            np_ranks=args.np,
+                            env_overrides=hmc_env_overrides(
+                                args.hmc_mass_spatial_uniform,
+                                args.hmc_mass_spatial_lowk,
+                                args.hmc_mass_spatial_lowk_shells,
+                                args.hmc_mass_spatial_midk,
+                                args.hmc_mass_spatial_midk_shells,
+                                args.hmc_mass_spatial_shell1,
+                                args.hmc_mass_spatial_shell2,
+                                args.hmc_mass_spatial_shell_map,
+                                args.hmc_hybrid_local_sweeps,
+                            ),
+                            run_timeout_sec=args.run_timeout_sec,
+                        )
                 elif not run_dir.exists():
                     print("    [skip] missing run directory", flush=True)
                     continue
@@ -957,13 +1026,14 @@ def run_benchmark(args: argparse.Namespace) -> int:
         if args.warm >= 0:
             cfg = cfg.with_sampling(is_warm=args.warm > 0, nwarm=max(args.warm, 0))
         nfrog, hmc_dt, jitter, hmc_mass, hmc_mass_spatial_uniform, hmc_mass_spatial_lowk, hmc_mass_spatial_lowk_shells, hmc_mass_spatial_midk, hmc_mass_spatial_midk_shells, hmc_mass_spatial_shell1, hmc_mass_spatial_shell2, hmc_mass_spatial_shell_map, hmc_hybrid_local_sweeps = get_hmc_params(cfg.name, args, tuned_map)
+        seed_bases = resolve_seed_bases(args, requested_repeats=args.repeats, base_offset=case_index * args.seed_step)
         summary: dict[str, dict[str, list[float]]] = {"local": defaultdict(list), "hmc": defaultdict(list)}
         perf: dict[str, dict[str, list[float]]] = {"local": defaultdict(list), "hmc": defaultdict(list)}
         hmc_accept = []
         hmc_stuck_repeats = 0
         local_stuck_repeats = 0
         for repeat in range(args.repeats):
-            seed = args.seed_base + case_index * args.seed_step + repeat * args.repeat_seed_step
+            seed = seed_bases[repeat]
             for mode_name, is_global in (("local", False), ("hmc", True)):
                 run_dir = work_root / "runs" / cfg.name / f"{mode_name}_rep{repeat}"
                 prepare_run_dir(
@@ -1386,7 +1456,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     collect_tune_parser = subparsers.add_parser("collect-tune", help="Rebuild tune summaries from completed tune run directories.")
     add_common(collect_tune_parser)
-    collect_tune_parser.add_argument("--grid", required=True, help="Comma-separated Nfrog:dt pairs.")
+    collect_tune_parser.add_argument(
+        "--grid",
+        default="",
+        help="Comma-separated Nfrog:dt pairs. Optional when work_root/tune_config.json is present.",
+    )
     collect_tune_parser.add_argument("--hmc-jitter", type=int, default=0)
     collect_tune_parser.add_argument("--hmc-mass", type=float, default=1.0)
     collect_tune_parser.add_argument("--hmc-mass-spatial-uniform", type=float, default=0.0)

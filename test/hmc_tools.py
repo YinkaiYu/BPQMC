@@ -349,10 +349,18 @@ def run_case(
     env = os.environ.copy()
     if env_overrides:
         env.update(env_overrides)
+    direct_launch = env.get("BPQMC_MPI_LAUNCH", "").strip().lower() == "direct"
+    if direct_launch:
+        if np_ranks != 1:
+            raise ValueError("direct MPI launch only supports np_ranks=1")
+        cmd = ["./BPQMC.out"]
+    else:
+        cmd = ["mpirun", "-np", str(np_ranks), "./BPQMC.out"]
     with (run_dir / "output.log").open("w", encoding="ascii") as stream:
         proc = subprocess.Popen(
-            ["mpirun", "-np", str(np_ranks), "./BPQMC.out"],
+            cmd,
             cwd=run_dir,
+            stdin=subprocess.DEVNULL,
             stdout=stream,
             stderr=subprocess.STDOUT,
             env=env,
