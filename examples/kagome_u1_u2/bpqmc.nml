@@ -1,0 +1,43 @@
+&bpqmc_meta
+    schema = 'bpqmc_v1'
+/
+&model
+    lattice_type = 'kagome'
+    trial_type = 'rank2_product'
+    updater = 'local'
+    t_hop = 1.0d0
+    U1 = 2.0d0
+    U2 = -0.2d0
+    Nbos = 6
+    imbalance = 0.0d0
+    allow_sign_problem = .false.
+/
+&lattice
+    Nlx = 3
+    Nly = 3
+    Ltrot = 40
+    Beta = 4.0d0
+    NlxTherm = 3
+    NlyTherm = 3
+    LtrotTherm = 40
+/
+&sampling
+    Nwrap = 5
+    Nbin = 8
+    Nsweep = 15
+    shiftLoc = 1.5d0
+    is_tau = .false.
+    Nthermal = 0
+    is_warm = .true.
+    Nwarm = 10
+    shiftWarm = 1.5d0, 1.5d0
+/
+&hmc
+/
+&init
+    iniType = 2
+    iniAmpl = 0.1d0
+    iniBias = 0.0d0, 0.0d0
+    iniHam = 0
+    iniTwist = 0.0d0
+/

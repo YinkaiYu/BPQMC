@@ -1,8 +1,47 @@
-.claude/
-src/*.o
-src/*.mod
-src/*.out
-JustToDo.md
-data/
-test/
-app/
+# Build products and generated runs
+build/
+/build/
+/.build/
+/runs/
+/output/
+/benchmarks/output/
+/benchmarks/data/*/raw/
+/src/**/build/
+/src/**/data/
+/src/**/benchmarks/tmp/
+*.o
+*.mod
+*.smod
+*.out
+
+# Curated examples keep their inputs; direct-run outputs stay local.
+/examples/**
+!/examples/**/
+!/examples/**/bpqmc.nml
+!/examples/**/confin.txt
+!/examples/**/seeds.txt
+!/examples/**/README.md
+
+# Local environments, caches, and editor state
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.cache/
+.matplotlib/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.env
+.env.*
+
+# Local agent scratch; shared instructions live in AGENTS.md and docs/
+/.codex/
+/.claude/
+/.agents/*
+!/.agents/skills/
+!/.agents/skills/**
+/.opencode/
+/.playwright-cli/

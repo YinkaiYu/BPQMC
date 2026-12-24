@@ -1,0 +1,841 @@
+{
+  "cases": [
+    {
+      "id": "1d_chain_u1",
+      "lattice_type": "1d_chain",
+      "trial_type": "rank2_product",
+      "updater": "local",
+      "t_hop": 1.0,
+      "U1": 1.0,
+      "U2": 0.0,
+      "Nbos": 4,
+      "imbalance": 0.0,
+      "Nlx": 4,
+      "Nly": 1,
+      "Ltrot": 80,
+      "Beta": 8.0,
+      "Nwrap": 5,
+      "Nwarm": 30,
+      "Nbin": 60,
+      "Nsweep": 30,
+      "discard_bins": 10,
+      "shiftLoc": 1.5,
+      "seed_base": 11001,
+      "qmc": {
+        "energy": {
+          "mean": -3.0375520312595565,
+          "sem": 0.03665213904119878,
+          "n_bins": 50
+        },
+        "kinetic": {
+          "mean": -3.767975739656653,
+          "sem": 0.02025268279337037,
+          "n_bins": 50
+        },
+        "density": {
+          "mean": 2.0,
+          "sem": 0.0,
+          "n_bins": 50
+        },
+        "doubleOcc": {
+          "mean": 1.247390063616033,
+          "sem": 0.008356256339538331,
+          "n_bins": 50
+        },
+        "squareOcc": {
+          "mean": 3.2252038356291637,
+          "sem": 0.008832149658076376,
+          "n_bins": 50
+        },
+        "SF_Gamma": {
+          "mean": 0.013562524082354487,
+          "sem": 0.003661420682064984,
+          "n_bins": 50
+        }
+      },
+      "ed": {
+        "parameters": {
+          "lattice_type": "1d_chain",
+          "trial_type": "rank2_product",
+          "Nlx": 4,
+          "Nly": 1,
+          "t_hop": 1.0,
+          "U1": 1.0,
+          "U2": 0.0,
+          "Nbos": 4,
+          "imbalance": 0.0
+        },
+        "hilbert_dim": 1225,
+        "observables": {
+          "energy": -3.012334540895435,
+          "energy_total": -12.04933816358174,
+          "kinetic": -3.733608855487491,
+          "density": 2.0,
+          "density_up": 1.0,
+          "density_do": 1.0,
+          "doubleOcc": 1.251989965002445,
+          "squareOcc": 3.225254244596946,
+          "SF_Gamma": 0.020868783398905855,
+          "PF_Gamma": 1.2514143726615223,
+          "SF_M": 1.8876732111426513,
+          "PF_M": -1.1102230246251565e-16
+        }
+      },
+      "checks": [
+        {
+          "observable": "energy",
+          "bpqmc_mean": -3.0375520312595565,
+          "bpqmc_sem": 0.03665213904119878,
+          "ed": -3.012334540895435,
+          "diff": -0.025217490364121353,
+          "tolerance": 0.16493462568539452,
+          "ok": true
+        },
+        {
+          "observable": "kinetic",
+          "bpqmc_mean": -3.767975739656653,
+          "bpqmc_sem": 0.02025268279337037,
+          "ed": -3.733608855487491,
+          "diff": -0.034366884169162226,
+          "tolerance": 0.09113707257016666,
+          "ok": true
+        },
+        {
+          "observable": "density",
+          "bpqmc_mean": 2.0,
+          "bpqmc_sem": 0.0,
+          "ed": 2.0,
+          "diff": 0.0,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "doubleOcc",
+          "bpqmc_mean": 1.247390063616033,
+          "bpqmc_sem": 0.008356256339538331,
+          "ed": 1.251989965002445,
+          "diff": -0.004599901386411975,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "squareOcc",
+          "bpqmc_mean": 3.2252038356291637,
+          "bpqmc_sem": 0.008832149658076376,
+          "ed": 3.225254244596946,
+          "diff": -5.0408967782189507e-05,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "SF_Gamma",
+          "bpqmc_mean": 0.013562524082354487,
+          "bpqmc_sem": 0.003661420682064984,
+          "ed": 0.020868783398905855,
+          "diff": -0.007306259316551367,
+          "tolerance": 0.08,
+          "ok": true
+        }
+      ],
+      "all_ok": true
+    },
+    {
+      "id": "triangular_u1_local",
+      "lattice_type": "triangular",
+      "trial_type": "rank2_product",
+      "updater": "local",
+      "t_hop": 1.0,
+      "U1": 1.5,
+      "U2": 0.0,
+      "Nbos": 3,
+      "imbalance": 0.0,
+      "Nlx": 3,
+      "Nly": 2,
+      "Ltrot": 80,
+      "Beta": 8.0,
+      "Nwrap": 5,
+      "Nwarm": 30,
+      "Nbin": 60,
+      "Nsweep": 30,
+      "discard_bins": 10,
+      "shiftLoc": 1.5,
+      "seed_base": 21001,
+      "qmc": {
+        "energy": {
+          "mean": -1.5881182840330768,
+          "sem": 0.025959639085066093,
+          "n_bins": 50
+        },
+        "kinetic": {
+          "mean": -1.891755224028419,
+          "sem": 0.012229761918703116,
+          "n_bins": 50
+        },
+        "density": {
+          "mean": 1.0,
+          "sem": 0.0,
+          "n_bins": 50
+        },
+        "doubleOcc": {
+          "mean": 0.8364392674627874,
+          "sem": 0.004389258785067829,
+          "n_bins": 50
+        },
+        "squareOcc": {
+          "mean": 1.8753031615891356,
+          "sem": 0.0060094097493741715,
+          "n_bins": 50
+        },
+        "SF_Gamma": {
+          "mean": 0.005227840614224236,
+          "sem": 0.0007177559386567209,
+          "n_bins": 50
+        }
+      },
+      "ed": {
+        "parameters": {
+          "lattice_type": "triangular",
+          "trial_type": "rank2_product",
+          "Nlx": 3,
+          "Nly": 2,
+          "t_hop": 1.0,
+          "U1": 1.5,
+          "U2": 0.0,
+          "Nbos": 3,
+          "imbalance": 0.0
+        },
+        "hilbert_dim": 3136,
+        "observables": {
+          "energy": -1.567566701096785,
+          "energy_total": -9.40540020658071,
+          "kinetic": -1.868120431328854,
+          "density": 1.0,
+          "density_up": 0.5,
+          "density_do": 0.5,
+          "doubleOcc": 0.8373952095204161,
+          "squareOcc": 1.8751595725288785,
+          "SF_Gamma": 0.007173301414487597,
+          "PF_Gamma": 0.30221284230373396
+        }
+      },
+      "checks": [
+        {
+          "observable": "energy",
+          "bpqmc_mean": -1.5881182840330768,
+          "bpqmc_sem": 0.025959639085066093,
+          "ed": -1.567566701096785,
+          "diff": -0.020551582936291668,
+          "tolerance": 0.11681837588279742,
+          "ok": true
+        },
+        {
+          "observable": "kinetic",
+          "bpqmc_mean": -1.891755224028419,
+          "bpqmc_sem": 0.012229761918703116,
+          "ed": -1.868120431328854,
+          "diff": -0.023634792699565033,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "density",
+          "bpqmc_mean": 1.0,
+          "bpqmc_sem": 0.0,
+          "ed": 1.0,
+          "diff": 0.0,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "doubleOcc",
+          "bpqmc_mean": 0.8364392674627874,
+          "bpqmc_sem": 0.004389258785067829,
+          "ed": 0.8373952095204161,
+          "diff": -0.0009559420576287225,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "squareOcc",
+          "bpqmc_mean": 1.8753031615891356,
+          "bpqmc_sem": 0.0060094097493741715,
+          "ed": 1.8751595725288785,
+          "diff": 0.00014358906025702112,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "SF_Gamma",
+          "bpqmc_mean": 0.005227840614224236,
+          "bpqmc_sem": 0.0007177559386567209,
+          "ed": 0.007173301414487597,
+          "diff": -0.0019454608002633612,
+          "tolerance": 0.08,
+          "ok": true
+        }
+      ],
+      "all_ok": true
+    },
+    {
+      "id": "triangular_u1_hmc",
+      "lattice_type": "triangular",
+      "trial_type": "rank2_product",
+      "updater": "hmc",
+      "t_hop": 1.0,
+      "U1": 1.5,
+      "U2": 0.0,
+      "Nbos": 3,
+      "imbalance": 0.0,
+      "Nlx": 3,
+      "Nly": 2,
+      "Ltrot": 80,
+      "Beta": 8.0,
+      "Nwrap": 5,
+      "Nwarm": 30,
+      "Nbin": 40,
+      "Nsweep": 20,
+      "discard_bins": 8,
+      "shiftLoc": 1.0,
+      "hmc": {
+        "Nfrog": 8,
+        "NfrogJitter": 1,
+        "hmc_hybrid_local_sweeps": 1,
+        "hmc_dt": 0.07,
+        "hmc_mass": 1.0,
+        "hmc_mass_spatial_uniform": 2.0
+      },
+      "seed_base": 31001,
+      "qmc": {
+        "energy": {
+          "mean": -1.5791301985803705,
+          "sem": 0.033827048043753076,
+          "n_bins": 32
+        },
+        "kinetic": {
+          "mean": -1.8910313879862939,
+          "sem": 0.014206942495643356,
+          "n_bins": 32
+        },
+        "density": {
+          "mean": 1.0,
+          "sem": 0.0,
+          "n_bins": 32
+        },
+        "doubleOcc": {
+          "mean": 0.8345440088225822,
+          "sem": 0.007291950133476861,
+          "n_bins": 32
+        },
+        "squareOcc": {
+          "mean": 1.8770221439157797,
+          "sem": 0.008471918668380643,
+          "n_bins": 32
+        },
+        "SF_Gamma": {
+          "mean": 0.005079210606890888,
+          "sem": 0.0007663102468497854,
+          "n_bins": 32
+        }
+      },
+      "ed": {
+        "parameters": {
+          "lattice_type": "triangular",
+          "trial_type": "rank2_product",
+          "Nlx": 3,
+          "Nly": 2,
+          "t_hop": 1.0,
+          "U1": 1.5,
+          "U2": 0.0,
+          "Nbos": 3,
+          "imbalance": 0.0
+        },
+        "hilbert_dim": 3136,
+        "observables": {
+          "energy": -1.5675667010967889,
+          "energy_total": -9.405400206580733,
+          "kinetic": -1.8681204313288575,
+          "density": 1.0,
+          "density_up": 0.5,
+          "density_do": 0.5,
+          "doubleOcc": 0.8373952095204179,
+          "squareOcc": 1.8751595725288823,
+          "SF_Gamma": 0.007173301414487608,
+          "PF_Gamma": 0.3022128423037348
+        }
+      },
+      "checks": [
+        {
+          "observable": "energy",
+          "bpqmc_mean": -1.5791301985803705,
+          "bpqmc_sem": 0.033827048043753076,
+          "ed": -1.5675667010967889,
+          "diff": -0.011563497483581653,
+          "tolerance": 0.15222171619688885,
+          "ok": true
+        },
+        {
+          "observable": "kinetic",
+          "bpqmc_mean": -1.8910313879862939,
+          "bpqmc_sem": 0.014206942495643356,
+          "ed": -1.8681204313288575,
+          "diff": -0.022910956657436365,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "density",
+          "bpqmc_mean": 1.0,
+          "bpqmc_sem": 0.0,
+          "ed": 1.0,
+          "diff": 0.0,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "doubleOcc",
+          "bpqmc_mean": 0.8345440088225822,
+          "bpqmc_sem": 0.007291950133476861,
+          "ed": 0.8373952095204179,
+          "diff": -0.002851200697835732,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "squareOcc",
+          "bpqmc_mean": 1.8770221439157797,
+          "bpqmc_sem": 0.008471918668380643,
+          "ed": 1.8751595725288823,
+          "diff": 0.0018625713868973826,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "SF_Gamma",
+          "bpqmc_mean": 0.005079210606890888,
+          "bpqmc_sem": 0.0007663102468497854,
+          "ed": 0.007173301414487608,
+          "diff": -0.0020940908075967202,
+          "tolerance": 0.08,
+          "ok": true
+        }
+      ],
+      "all_ok": true
+    },
+    {
+      "id": "triangular_u1_u2",
+      "lattice_type": "triangular",
+      "trial_type": "rank2_product",
+      "updater": "local",
+      "t_hop": 1.0,
+      "U1": 1.5,
+      "U2": -0.2,
+      "Nbos": 3,
+      "imbalance": 0.0,
+      "Nlx": 2,
+      "Nly": 2,
+      "Ltrot": 80,
+      "Beta": 8.0,
+      "Nwrap": 5,
+      "Nwarm": 30,
+      "Nbin": 60,
+      "Nsweep": 30,
+      "discard_bins": 10,
+      "shiftLoc": 1.5,
+      "seed_base": 41001,
+      "qmc": {
+        "energy": {
+          "mean": -3.7229826429383786,
+          "sem": 0.0213495096909156,
+          "n_bins": 50
+        },
+        "kinetic": {
+          "mean": -2.80314270888299,
+          "sem": 0.02649682730788787,
+          "n_bins": 50
+        },
+        "density": {
+          "mean": 1.5,
+          "sem": 0.0,
+          "n_bins": 50
+        },
+        "doubleOcc": {
+          "mean": 1.6175469277019732,
+          "sem": 0.01914574410934475,
+          "n_bins": 50
+        },
+        "squareOcc": {
+          "mean": 3.522938169331786,
+          "sem": 0.032256003711746264,
+          "n_bins": 50
+        },
+        "SF_Gamma": {
+          "mean": 0.024607161389626132,
+          "sem": 0.003312103413485993,
+          "n_bins": 50
+        }
+      },
+      "ed": {
+        "parameters": {
+          "lattice_type": "triangular",
+          "trial_type": "rank2_product",
+          "Nlx": 2,
+          "Nly": 2,
+          "t_hop": 1.0,
+          "U1": 1.5,
+          "U2": -0.2,
+          "Nbos": 3,
+          "imbalance": 0.0
+        },
+        "hilbert_dim": 400,
+        "observables": {
+          "energy": -3.741351732484018,
+          "energy_total": -14.965406929936073,
+          "kinetic": -2.7662403282108317,
+          "density": 1.5,
+          "density_up": 0.75,
+          "density_do": 0.75,
+          "doubleOcc": 1.636301521518769,
+          "squareOcc": 3.529472129915871,
+          "SF_Gamma": 0.029219958973645876,
+          "PF_Gamma": 0.830911044688237,
+          "SF_M": 0.4902600136754514,
+          "PF_M": 0.26846349227684363
+        }
+      },
+      "checks": [
+        {
+          "observable": "energy",
+          "bpqmc_mean": -3.7229826429383786,
+          "bpqmc_sem": 0.0213495096909156,
+          "ed": -3.741351732484018,
+          "diff": 0.01836908954563965,
+          "tolerance": 0.0960727936091202,
+          "ok": true
+        },
+        {
+          "observable": "kinetic",
+          "bpqmc_mean": -2.80314270888299,
+          "bpqmc_sem": 0.02649682730788787,
+          "ed": -2.7662403282108317,
+          "diff": -0.03690238067215823,
+          "tolerance": 0.11923572288549542,
+          "ok": true
+        },
+        {
+          "observable": "density",
+          "bpqmc_mean": 1.5,
+          "bpqmc_sem": 0.0,
+          "ed": 1.5,
+          "diff": 0.0,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "doubleOcc",
+          "bpqmc_mean": 1.6175469277019732,
+          "bpqmc_sem": 0.01914574410934475,
+          "ed": 1.636301521518769,
+          "diff": -0.018754593816795895,
+          "tolerance": 0.08615584849205138,
+          "ok": true
+        },
+        {
+          "observable": "squareOcc",
+          "bpqmc_mean": 3.522938169331786,
+          "bpqmc_sem": 0.032256003711746264,
+          "ed": 3.529472129915871,
+          "diff": -0.0065339605840852855,
+          "tolerance": 0.14515201670285818,
+          "ok": true
+        },
+        {
+          "observable": "SF_Gamma",
+          "bpqmc_mean": 0.024607161389626132,
+          "bpqmc_sem": 0.003312103413485993,
+          "ed": 0.029219958973645876,
+          "diff": -0.004612797584019744,
+          "tolerance": 0.08,
+          "ok": true
+        }
+      ],
+      "all_ok": true
+    },
+    {
+      "id": "kagome_u1_u2_imbalance",
+      "lattice_type": "kagome",
+      "trial_type": "rank2_product",
+      "updater": "local",
+      "t_hop": 1.0,
+      "U1": 1.5,
+      "U2": -0.1,
+      "Nbos": 2,
+      "imbalance": 0.3,
+      "Nlx": 2,
+      "Nly": 1,
+      "Ltrot": 80,
+      "Beta": 8.0,
+      "Nwrap": 5,
+      "Nwarm": 30,
+      "Nbin": 60,
+      "Nsweep": 30,
+      "discard_bins": 10,
+      "shiftLoc": 1.5,
+      "seed_base": 51001,
+      "qmc": {
+        "energy": {
+          "mean": -3.9042236075792363,
+          "sem": 0.05579580483810586,
+          "n_bins": 50
+        },
+        "kinetic": {
+          "mean": -3.7318676217785365,
+          "sem": 0.03652456316509844,
+          "n_bins": 50
+        },
+        "density": {
+          "mean": 2.0,
+          "sem": 0.0,
+          "n_bins": 50
+        },
+        "doubleOcc": {
+          "mean": 1.2537464922245427,
+          "sem": 0.016415180192917645,
+          "n_bins": 50
+        },
+        "squareOcc": {
+          "mean": 3.010077609603099,
+          "sem": 0.018663859663836747,
+          "n_bins": 50
+        },
+        "SF_Gamma": {
+          "mean": 0.3477002207690174,
+          "sem": 0.0028528854881220422,
+          "n_bins": 50
+        }
+      },
+      "ed": {
+        "parameters": {
+          "lattice_type": "kagome",
+          "trial_type": "rank2_product",
+          "Nlx": 2,
+          "Nly": 1,
+          "t_hop": 1.0,
+          "U1": 1.5,
+          "U2": -0.1,
+          "Nbos": 2,
+          "imbalance": 0.3
+        },
+        "hilbert_dim": 441,
+        "observables": {
+          "energy": -3.8747423006416724,
+          "energy_total": -7.749484601283345,
+          "kinetic": -3.674591247382853,
+          "density": 2.0,
+          "density_up": 1.0,
+          "density_do": 1.0,
+          "doubleOcc": 1.250330322688856,
+          "squareOcc": 2.9725133408066,
+          "SF_Gamma": 0.34154724666758796,
+          "PF_Gamma": 0.2222247036680807,
+          "SF_M": 0.32511941999907934,
+          "PF_M": 0.19455207056153803
+        }
+      },
+      "checks": [
+        {
+          "observable": "energy",
+          "bpqmc_mean": -3.9042236075792363,
+          "bpqmc_sem": 0.05579580483810586,
+          "ed": -3.8747423006416724,
+          "diff": -0.0294813069375639,
+          "tolerance": 0.25108112177147635,
+          "ok": true
+        },
+        {
+          "observable": "kinetic",
+          "bpqmc_mean": -3.7318676217785365,
+          "bpqmc_sem": 0.03652456316509844,
+          "ed": -3.674591247382853,
+          "diff": -0.05727637439568367,
+          "tolerance": 0.16436053424294297,
+          "ok": true
+        },
+        {
+          "observable": "density",
+          "bpqmc_mean": 2.0,
+          "bpqmc_sem": 0.0,
+          "ed": 2.0,
+          "diff": 0.0,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "doubleOcc",
+          "bpqmc_mean": 1.2537464922245427,
+          "bpqmc_sem": 0.016415180192917645,
+          "ed": 1.250330322688856,
+          "diff": 0.003416169535686686,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "squareOcc",
+          "bpqmc_mean": 3.010077609603099,
+          "bpqmc_sem": 0.018663859663836747,
+          "ed": 2.9725133408066,
+          "diff": 0.03756426879649899,
+          "tolerance": 0.08398736848726536,
+          "ok": true
+        },
+        {
+          "observable": "SF_Gamma",
+          "bpqmc_mean": 0.3477002207690174,
+          "bpqmc_sem": 0.0028528854881220422,
+          "ed": 0.34154724666758796,
+          "diff": 0.006152974101429454,
+          "tolerance": 0.08,
+          "ok": true
+        }
+      ],
+      "all_ok": true
+    },
+    {
+      "id": "triangular_rank1_u2",
+      "lattice_type": "triangular",
+      "trial_type": "rank1",
+      "updater": "local",
+      "t_hop": 1.0,
+      "U1": 0.0,
+      "U2": -0.25,
+      "Nbos": 4,
+      "imbalance": 0.0,
+      "Nlx": 2,
+      "Nly": 2,
+      "Ltrot": 80,
+      "Beta": 8.0,
+      "Nwrap": 5,
+      "Nwarm": 30,
+      "Nbin": 60,
+      "Nsweep": 30,
+      "discard_bins": 10,
+      "shiftLoc": 1.5,
+      "seed_base": 61001,
+      "qmc": {
+        "energy": {
+          "mean": -2.7266367919186543,
+          "sem": 0.005071215240519893,
+          "n_bins": 50
+        },
+        "kinetic": {
+          "mean": -1.9759951723595464,
+          "sem": 0.005283288424818462,
+          "n_bins": 50
+        },
+        "density": {
+          "mean": 1.0,
+          "sem": 0.0,
+          "n_bins": 50
+        },
+        "doubleOcc": {
+          "mean": 0.0,
+          "sem": 0.0,
+          "n_bins": 50
+        },
+        "squareOcc": {
+          "mean": 3.0025664782364303,
+          "sem": 0.01827051376407731,
+          "n_bins": 50
+        },
+        "SF_Gamma": {
+          "mean": 0.0030006034550567294,
+          "sem": 0.0006604110531023076,
+          "n_bins": 50
+        }
+      },
+      "ed": {
+        "parameters": {
+          "lattice_type": "triangular",
+          "trial_type": "rank1",
+          "Nlx": 2,
+          "Nly": 2,
+          "t_hop": 1.0,
+          "U1": 0.0,
+          "U2": -0.25,
+          "Nbos": 4,
+          "imbalance": 0.0
+        },
+        "hilbert_dim": 35,
+        "observables": {
+          "energy": -2.7309540835928976,
+          "energy_total": -10.92381633437159,
+          "kinetic": -1.9797113617991813,
+          "density": 1.0,
+          "density_up": 1.0,
+          "density_do": 0.0,
+          "doubleOcc": 0.0,
+          "squareOcc": 3.0049708871748484,
+          "SF_Gamma": 0.0025360797751021458,
+          "PF_Gamma": 0.0,
+          "SF_M": 0.33248797340829894
+        }
+      },
+      "checks": [
+        {
+          "observable": "energy",
+          "bpqmc_mean": -2.7266367919186543,
+          "bpqmc_sem": 0.005071215240519893,
+          "ed": -2.7309540835928976,
+          "diff": 0.004317291674243329,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "kinetic",
+          "bpqmc_mean": -1.9759951723595464,
+          "bpqmc_sem": 0.005283288424818462,
+          "ed": -1.9797113617991813,
+          "diff": 0.0037161894396349204,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "density",
+          "bpqmc_mean": 1.0,
+          "bpqmc_sem": 0.0,
+          "ed": 1.0,
+          "diff": 0.0,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "doubleOcc",
+          "bpqmc_mean": 0.0,
+          "bpqmc_sem": 0.0,
+          "ed": 0.0,
+          "diff": 0.0,
+          "tolerance": 0.08,
+          "ok": true
+        },
+        {
+          "observable": "squareOcc",
+          "bpqmc_mean": 3.0025664782364303,
+          "bpqmc_sem": 0.01827051376407731,
+          "ed": 3.0049708871748484,
+          "diff": -0.00240440893841809,
+          "tolerance": 0.0822173119383479,
+          "ok": true
+        },
+        {
+          "observable": "SF_Gamma",
+          "bpqmc_mean": 0.0030006034550567294,
+          "bpqmc_sem": 0.0006604110531023076,
+          "ed": 0.0025360797751021458,
+          "diff": 0.00046452367995458363,
+          "tolerance": 0.08,
+          "ok": true
+        }
+      ],
+      "all_ok": true
+    }
+  ]
+}

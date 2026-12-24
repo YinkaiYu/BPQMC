@@ -1,72 +1,101 @@
-# Repository Guidelines
+# Working in BPQMC
 
-## Environment & Workflow
-- Work from Windows Terminal but perform compilation, debugging, and execution inside WSL.
-- Modify build files when needed, yet leave full builds to the user unless explicitly requested.
-- Keep cluster runs and submitted jobs under `test/`; use WSL for MPI launches.
-- Documentation and code comments stay in English; user interactions can be Chinese.
-- Commit changes to `src/` files immediately after edits with concise messages; avoid committing large outputs.
+This is the public computational repository for bosonic projector auxiliary-field
+quantum Monte Carlo (`BPQMC`). Use this file and the linked guides in `docs/`
+to run simulations, reproduce benchmarks, and extend lattices, trial states, or
+observables.
 
-## Project Structure & Modules
-- `src/`: Fortran 90 sources and build logic (`Makefile`, `Compile`).
-- `test/`: Run area, SLURM script `dqmc`, configs (`confin.txt`, `paramC_sets.txt`, `seeds.txt`).
-- `app/`: Archived/deployed binaries (optional).
-- `data/`: Inputs or artifacts not created by builds.
-- `auto.sh`: Chain build → copy binary → submit SLURM job.
+## Agent Skills
 
-## Build, Run, and Development
-- Standard build: `cd src && make` → creates `src/BPQMC.out` (auto-detects MPI wrapper).
-- Clean: `cd src && make clean`
-- Debug (Intel ifx via mpiifort):
-  `cd src && make FC="mpiifort -fc=ifx" FFLAGS='-check all -traceback -c -I$(HOME)/Modules'`
-- Quick rebuild and deploy from `src/`: `cd src && ./auto.sh`
-- Local run (1 rank): `cd test && mpirun -np 1 ./BPQMC.out`
-- Submit to cluster: `cd test && sbatch dqmc`
-- Helper: `./auto.sh` (build → clean → copy to `test/` → submit).
-- Toolchain overrides: `make -C src HOME=/path/to/Lib_90_new`, `LDFLAGS='-lmkl'`, `SUFFIX='-heap-arrays -fopenmp'`.
+Task-specific instructions live in `.agents/skills/`:
 
-## Build System Notes
-- Two-layer Makefile setup: top-level `Makefile` selects compilers/dependencies, inner `Compile` performs the Fortran builds.
-- Automatically detects MPI Fortran wrappers (`mpiifort`, `mpiifx`, `mpifort`, `mpif90`, `gfortran`) and links modules from `/home/*/Lib_90_new/`.
-- Output executable is `BPQMC.out`; auxiliary scripts copy it into `test/` for runs.
+| Task | Skill |
+| --- | --- |
+| Reproduce benchmarks and ED comparisons | [bpqmc-reproduce](.agents/skills/bpqmc-reproduce/SKILL.md) |
+| Implement a new lattice or Hamiltonian | [bpqmc-new-model](.agents/skills/bpqmc-new-model/SKILL.md) |
+| Prepare and run a new research campaign | [bpqmc-new-calculation](.agents/skills/bpqmc-new-calculation/SKILL.md) |
+| Add and verify a physical observable | [bpqmc-add-observable](.agents/skills/bpqmc-add-observable/SKILL.md) |
 
-## Execution Environment
-- `test/` directory holds SLURM job script `dqmc` plus runtime inputs (`confin.txt`, `paramC_sets.txt`, `seeds.txt`).
-- Run MPI jobs with `mpirun -np N ./BPQMC.out` (N processes) or via SLURM submission.
-- Generated observables and logs should remain inside `test/` unless explicitly archived.
+`CLAUDE.md` and `.github/copilot-instructions.md` point to this file.
 
-## Coding Style & Naming
-- Fortran 90/95; 4-space indent; aim ≤ 100 columns.
-- Filenames: lowercase_with_underscores (e.g., `process_matrix.f90`).
-- Add `implicit none`; specify `intent(in|out|inout)`; prefer descriptive snake_case names.
-- Keep docs/comments concise and in English.
+## Multi-Agent & Multi-Session Coordination
 
-## Testing Guidelines
-- No formal unit tests; validate numerics by small runs in `test/`.
-- Check `output.log`, `info.txt`, and observables for regressions; use fixed seeds in `test/seeds.txt`.
-- Avoid committing large binaries; include minimal samples only when necessary.
+- Every live simulation appends to fixed output filenames (`energy`, `kinetic`,
+  `SF_Gamma`, etc.) in its working directory. Concurrent runs or parallel
+  sessions **must** execute in separate, uniquely named run directories (for
+  example `runs/<task>-<timestamp>/` or a temporary directory).
+- Never run concurrent `make build` or `make clean` commands against the same
+  `src/bpqmc/build/` directory. Build once or pass distinct `BUILD_DIR=...`.
+- Keep all generated binaries, raw chains, and outputs out of Git (`build/`,
+  `runs/`, `benchmarks/output/` are gitignored).
+- Keep this repository completely self-contained with zero hard-coded relative
+  paths (`../`) to external manuscript or machine-local directories.
 
-## Commits & Pull Requests
-- Commits: imperative subject (≤ 72 chars), optional scope (e.g., `lattice:`), concise body explaining why.
-- PRs: describe rationale, parameter changes, performance notes; attach small before/after logs and link issues.
+## Platform and Environment
 
-## Architecture Overview
-- `main.f90`: MPI-enabled driver that manages warm-up, sweeps, measurements, and high-level control flow.
-- `model.f90`: Defines lattice geometry, kinetic/Hubbard operators, auxiliary fields, and initializes trial wave functions.
-- `initial_state.f90`: Builds projector trial states, evaluates gaps, and prepares left/right rank-1 wave functions.
-- `lattice.f90`: Encapsulates lattice construction and geometric utilities (kagome structure).
-- `fields.f90`: Handles auxiliary field representation and updates.
-- `process_matrix.f90`: Stores propagated vectors (`UUR`, `UUL`), overlap scalar, wrap lists, and bookkeeping.
-- `localU.f90`: Implements local imaginary-time propagation and Metropolis updates using only rank-1 data.
-- `local_sweep.f90`: Orchestrates left/right sweeps, measurement scheduling, and counter management.
-- `multiply.f90`: Propagates the rank-1 wavefunctions through kinetic and interaction operators.
-- `obser_equal.f90`, `obser_tau.f90`: Collect equal-time and imaginary-time observables by reconstructing `G` on demand.
-- `stabilization.f90`: Provides normalization/orthogonalization for the propagated vectors.
-- `globalK.f90`: Placeholder; global updates remain disabled in the rank-1 flow.
+Linux is the supported execution environment; Windows users run through WSL
+using `scripts/reproduce.ps1` or `wsl`.
 
-## Current Design (Rank-1 PQMC)
-- Monte Carlo loop propagates only the left/right trial vectors and their overlap; no `N×N` Green’s matrix is stored.
-- Local Metropolis ratios use the outer product of the current vectors; propagation is matrix–vector only.
-- Equal-time and time-sliced Green’s functions are reconstructed on demand from `UUR`, `UUL`, and `overlap` when measuring.
-- Wrapping/normalization keeps vectors well-conditioned and logs drift for diagnostics.
-- Imaginary-time measurements and Fourier analysis operate on reconstructed observables while runtime outputs stay under `test/`.
+- **Compiler & Libraries:** `src/common/compiler.mk` supports GNU `mpifort`
+  (`-llapack -lblas`) and Intel oneAPI (`mpiifx` / `mpiifort` with `-qmkl`
+  after sourcing `/opt/intel/oneapi/setvars.sh`). Zero external
+  archive dependency is required.
+- **Python:** Analysis uses `numpy` and `matplotlib`; Exact Diagonalization
+  (`benchmarks/ed/ed_bpqmc.py`) uses `quspin`, `numpy`, and `scipy`. Pass
+  `--python-ed /path/to/quspin/python` when QuSpin lives in a separate
+  environment.
+- Always set `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`
+  for baseline runs (`reproduce.py` and `scripts/run_example.py` do this
+  automatically).
+
+## Repository Map
+
+| Location | Responsibility |
+| --- | --- |
+| `src/common/` | Portable `MyMats`, `ranf`, `compiler.mk`, `test_numerics` |
+| `src/bpqmc/src/` | Unified MPI Fortran solver (`1d_chain`, `triangular`, `kagome`, `rank1`/`rank2_product`, `local`/`hmc`) |
+| `scripts/convert_legacy_input.py` | Explicit converter from legacy `paramC_sets.txt` (`RU1`/`RU2`) to `bpqmc.nml` |
+| `scripts/doctor.py` | Toolchain and Python dependency check |
+| `scripts/check_docs.py` | Bilingual documentation link and sanitization checker |
+| `scripts/run_example.py` | Curated example runner |
+| `benchmarks/ed/ed_bpqmc.py` | QuSpin ground-state and thermal ED reference |
+| `benchmarks/analysis.py` | Blocking statistics and ED comparison |
+| `reproduce.py` | Benchmark reproduction and smoke runner |
+| `examples/` | Curated runnable examples across lattices, trial states, and updaters |
+| `tests/` | `unit/`, `physics/`, and `reproduction/` test suites |
+| `docs/` and `docs/zh/` | Bilingual technical documentation |
+
+## Physical Contracts
+
+Read [docs/algorithm.md](docs/algorithm.md), [docs/observables.md](docs/observables.md),
+and [docs/notation-migration.md](docs/notation-migration.md) before modifying
+kernels or estimators.
+
+1. **Canonical Hamiltonian:**
+   ```math
+   \hat H = t \sum_{\langle ij\rangle} \left(\hat a_i^\dagger \hat a_j + \hat b_i^\dagger \hat b_j + \mathrm{h.c.}\right) + U_1 \sum_i \left(\hat n_{a,i} - \hat n_{b,i}\right)^2 + U_2 \sum_i \left(\hat n_{a,i} + \hat n_{b,i}\right)^2
+   ```
+   - `t_hop = +1.0` is frustrated hopping (`RT = +1.0`).
+   - `U1 >= 0` couples to $(\hat n_{a,i} - \hat n_{b,i})^2$ with HS factor $\alpha_1 = i\sqrt{2\Delta\tau U_1}$ (`nf = 1`).
+   - `U2 <= 0` couples to $(\hat n_{a,i} + \hat n_{b,i})^2$ with HS factor $\alpha_2 = \sqrt{-2\Delta\tau U_2}$ (`nf = 2`).
+   - Legacy `code_BPQMC` used swapped notation (`RU1 <= 0` for total density, `RU2 >= 0` for relative density). Legacy `paramC_sets.txt` files are rejected directly and must be converted with `scripts/convert_legacy_input.py`.
+2. **Trial Wave Functions (`trial_type`):**
+   - `rank2_product` (default): two-flavor conjugate pair $|\Phi_T\rangle \propto (\hat a^\dagger P)^{N_b}(\hat b^\dagger P^*)^{N_b}|0\rangle$ with nonnegative weight $|P^\dagger B P|^{2N_b} \ge 0$ for all $N_b \ge 1$ when $U_1 \ge 0, U_2 \le 0$.
+   - `rank1`: single-flavor $|\Phi_T\rangle \propto (\hat a^\dagger P)^{N_b}|0\rangle$ with $U_1 = 0$ and $U_2 \le 0$; requires even $N_b$ and real TRS ($\Theta^2 = +I$) for nonnegative weight $[P^\dagger B P]^{N_b} \ge 0$ unless `allow_sign_problem = .true.` is explicitly set.
+3. **Updaters, Symmetric Trotter & Imaginary-Time Status:**
+   - `updater = 'local'` (rank-1 vector Metropolis) is the primary production updater; `updater = 'hmc'` is an optional experimental sampler for future large-$N_b$ exploration.
+   - Both `local` and `hmc` updaters use symmetric second-order Trotter splitting $e^{-\Delta\tau T/2} e^{-\Delta\tau U} e^{-\Delta\tau T/2}$.
+   - `obser_tau.f90` and `dynamics.f90` are clean interface stubs; `is_tau = .true.` prints an explicit notice and measures equal-time observables only.
+
+## Standard Verification Commands
+
+```bash
+python3 scripts/doctor.py --python-ed /path/to/quspin/python
+make build
+make check
+make physics PYTHON_ED=/path/to/quspin/python
+make docs-check
+python3 reproduce.py --mode smoke --python-ed /path/to/quspin/python
+```
+
+For documentation changes, update both `docs/` and `docs/zh/` and run `make docs-check`.

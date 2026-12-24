@@ -1,6 +1,15 @@
-# 所有文本文件统一为 LF
+# Enforce LF line endings on text, code, scripts, and data across platforms.
 * text=auto eol=lf
-
-# Windows脚本文件保持 CRLF（如需要）
-*.bat text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.f90 text eol=lf
+*.nml text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+Makefile text eol=lf
+*.mk text eol=lf
 *.ps1 text eol=crlf

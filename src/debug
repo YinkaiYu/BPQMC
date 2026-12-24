@@ -1,1 +1,0 @@
-make FC="mpiifort -fc=ifx" FFLAGS='-check all -traceback -c -I$(HOME)/Modules' && make clean && cp *.out ../test/ && cd ../test/ && mpirun -np 1 ./BPQMC.out > output.log 2>&1 && cd ../src
