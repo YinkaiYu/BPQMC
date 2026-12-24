@@ -23,7 +23,7 @@
 | `doubleOcc` | $\frac{1}{L_q}\sum_i \langle \hat n_{a,i} \hat n_{b,i} \rangle$ | `rank1` 下为 0 |
 | `squareOcc` | $\frac{1}{L_q}\sum_i \langle \hat n_{a,i}^2 + \hat n_{b,i}^2 \rangle$ | 使用精确玻色因子 $(N_b-1)/N_b$ |
 | `nearestOcc` | 最近邻键密度关联和 $/ L_q$ | 局域密度关联诊断量 |
-| `IPR` | $\sum_i \langle \hat n_{a,i} \rangle^2 / N_b^2$ | 逆参与率 |
+| `IPR` | $\overline{\mathrm{IPR}} = \frac{1}{N_b^2}\sum_i \operatorname{Re}\overline{\langle \hat n_{a,i}\rangle_\phi^2}$ | 逆参与率（按辅助场构型平均平方局域密度 $\operatorname{Re}(\bar G_{ii}^2)/N_b^2$，不含在位散粒噪声项） |
 | `num_up`, `num_do`, `numsquare_up`, `numsquare_do` | 总粒子数与总粒子数平方 | 守恒检验：`num_up = Nbos` |
 | `sign_phase` | `(overlap / |overlap|)^Nbos` 的实部与虚部均值 | 所有无符号运行中恒为 `(1, 0)` |
 | `C3breaking`, `C3breaking_up` | Kagome $C_3$ 对称破缺指标之和 | 仅 `Norb >= 3` 时输出 |

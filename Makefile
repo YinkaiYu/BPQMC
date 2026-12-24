@@ -2,10 +2,10 @@ PYTHON ?= python3
 PYTHON_ED ?= $(PYTHON)
 MPI_NP ?= 1
 .DEFAULT_GOAL := help
-.PHONY: help doctor plan reproduce build check physics numerics smoke docs-check clean
+.PHONY: help doctor plan reproduce build check physics numerics smoke docs-check docs clean
 
 help:
-	@echo 'Targets: doctor build check physics numerics smoke docs-check plan reproduce clean'
+	@echo 'Targets: doctor build check physics numerics smoke docs-check docs plan reproduce clean'
 	@echo 'Set PYTHON and PYTHON_ED when analysis and QuSpin live in separate environments.'
 
 doctor:
@@ -39,6 +39,9 @@ smoke:
 
 docs-check:
 	$(PYTHON) scripts/check_docs.py
+
+docs:
+	$(PYTHON) scripts/build_docs.py
 
 clean:
 	$(MAKE) -C src/common clean

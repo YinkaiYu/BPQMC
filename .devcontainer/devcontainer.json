@@ -1,0 +1,20 @@
+{
+  "name": "BPQMC: GNU Fortran, MPI, and QuSpin ED",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/BPQMC,type=bind",
+  "workspaceFolder": "/workspaces/BPQMC",
+  "containerUser": "bpqmc",
+  "remoteUser": "bpqmc",
+  "updateRemoteUserUID": true,
+  "postCreateCommand": "python3 scripts/doctor.py",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
+      }
+    }
+  }
+}

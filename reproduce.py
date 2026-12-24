@@ -60,7 +60,6 @@ def main() -> None:
         return
 
     from benchmarks.analysis import save_tables
-    from benchmarks.plot_benchmarks import plot_benchmark_summary
 
     if args.mode == "full":
         if platform.system() != "Linux":
@@ -68,6 +67,7 @@ def main() -> None:
         exe = ROOT / "src/bpqmc/build/bpqmc.out"
         if not exe.is_file():
             subprocess.run(["make", "-C", str(ROOT / "src/bpqmc"), "build"], check=True)
+        from benchmarks.plot_benchmarks import plot_benchmark_summary
         from benchmarks.smoke import run_case
         results = [run_case(c, output / "runs" / c["id"], args.python_ed, np_ranks=args.np) for c in cases]
         save_tables(results, output)
@@ -85,6 +85,7 @@ def main() -> None:
     archived = json.loads(archived_path.read_text(encoding="utf-8"))["cases"]
     save_tables(archived, output)
     if args.mode != "check":
+        from benchmarks.plot_benchmarks import plot_benchmark_summary
         plot_benchmark_summary(archived, output / "figures")
     for res in archived:
         if not res.get("all_ok", False):

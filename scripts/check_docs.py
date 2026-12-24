@@ -27,6 +27,8 @@ REQUIRED_DOCS = (
     "model-development.md",
     "agent-workflows.md",
     "testing.md",
+    "development.md",
+    "releases.md",
 )
 
 

@@ -1,0 +1,24 @@
+name: Feature request
+description: Propose a new lattice, trial wave function, observable, updater improvement, or workflow enhancement.
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Research or development need
+      description: What calculation or task would this feature enable?
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Proposed behavior
+      description: Describe the desired namelist interface or physical capability. Include the Hamiltonian or operator definition for a physics extension.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Possible implementation or validation
+      description: Suggest a small example, exact limit, TRS symmetry check, or QuSpin ED reference calculation.

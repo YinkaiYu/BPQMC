@@ -1,0 +1,35 @@
+# Generated calculations and compiled output; retain curated inputs.
+/runs/
+/output/
+/.build/
+/benchmarks/output/
+/src/**/build/
+**/*.o
+**/*.mod
+**/*.smod
+
+# Only curated example inputs belong in the container build context.
+/examples/**
+!/examples/**/
+!/examples/**/bpqmc.nml
+!/examples/**/README.md
+
+# Local environments, caches, and checkout metadata.
+**/.git/
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.pytest_cache/
+**/.mypy_cache/
+**/.cache/
+**/.matplotlib/
+**/.DS_Store
+**/Thumbs.db
+**/*.swp
+**/.env
+**/.env.*
+/.codex/
+/.claude/
+/.opencode/
+/.playwright-cli/

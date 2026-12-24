@@ -1,0 +1,84 @@
+site_name: BPQMC（简体中文）
+site_description: 无符号问题玻色子投影量子蒙特卡洛——面向大规模阻挫玻色体系
+site_url: https://www.yykspace.com/BPQMC/zh/
+repo_url: https://github.com/YinkaiYu/BPQMC
+repo_name: YinkaiYu/BPQMC
+edit_uri: blob/main/docs/zh/
+docs_dir: .build/docs-zh-source
+site_dir: .build/site/zh
+theme:
+  name: material
+  language: zh
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - scheme: default
+      primary: teal
+      accent: light blue
+      toggle:
+        icon: material/weather-night
+        name: 切换至深色模式
+    - scheme: slate
+      primary: teal
+      accent: light blue
+      toggle:
+        icon: material/weather-sunny
+        name: 切换至浅色模式
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+extra:
+  alternate:
+    - name: English
+      link: /BPQMC/
+      lang: en
+    - name: 简体中文
+      link: /BPQMC/zh/
+      lang: zh
+plugins:
+  - search:
+      lang: [zh, en]
+markdown_extensions:
+  - toc:
+      slugify: !!python/name:markdown.extensions.toc.slugify_unicode
+  - tables
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+extra_javascript:
+  - assets/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+nav:
+  - 概述:
+      - BPQMC: index.md
+      - 算法与物理约定: algorithm.md
+      - 物理观测量: observables.md
+      - 新旧记号迁移: notation-migration.md
+  - 计算:
+      - 开始使用: getting-started.md
+      - 科研工作流: agent-workflows.md
+      - HMC 采样指南（实验性）: hmc-guide.md
+  - 复现:
+      - 基准与 ED: benchmarks-readme.md
+      - 科学测试: testing.md
+  - 开发:
+      - Agent 指令: agents.md
+      - 开发与验证: development.md
+      - 新物理模型: model-development.md
+      - 参与贡献: contributing.md
+      - 版本发布: releases.md
+      - 社区准则: code-of-conduct.md
+      - 安全报告: security.md
+validation:
+  links:
+    not_found: warn
+    unrecognized_links: warn

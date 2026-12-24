@@ -27,7 +27,7 @@ $b$ is absent and all $b$-channel accumulators are zero.
 | `doubleOcc` | $\frac{1}{L_q}\sum_i \langle \hat n_{a,i} \hat n_{b,i} \rangle$ | Zero in `rank1` |
 | `squareOcc` | $\frac{1}{L_q}\sum_i \langle \hat n_{a,i}^2 + \hat n_{b,i}^2 \rangle$ | Uses exact bosonic factor $(N_b-1)/N_b$ |
 | `nearestOcc` | Bond-summed density-density expectation $/ L_q$ | Nearest-neighbor correlation diagnostic |
-| `IPR` | $\sum_i \langle \hat n_{a,i} \rangle^2 / N_b^2$ | Inverse participation ratio |
+| `IPR` | $\overline{\mathrm{IPR}} = \frac{1}{N_b^2}\sum_i \operatorname{Re}\overline{\langle \hat n_{a,i}\rangle_\phi^2}$ | Configuration-wise squared density ($\operatorname{Re}(\bar G_{ii}^2)/N_b^2$, excluding the onsite shot-noise term) |
 | `num_up`, `num_do`, `numsquare_up`, `numsquare_do` | Total flavor number and squared number | Conserved check: `num_up = Nbos` |
 | `sign_phase` | `(Re, Im)` average phase of `(overlap / |overlap|)^Nbos` | `(1, 0)` in all sign-free runs |
 | `C3breaking`, `C3breaking_up` | Summed kagome $C_3$ nematicity indicator | Written only when `Norb >= 3` |
