@@ -28,10 +28,6 @@ $`[P^\dagger B(\tau, 0) P]^{N_b}`$, lowering per-sweep complexity to
 $`O(N_\tau N^2)`$ with no chemical-potential trace-convergence bound and no
 $`N \times N`$ matrix inversions.
 
-<p align="center">
-  <img src="docs/assets/territory.svg" alt="Sign-problem-free territory for bosonic projector quantum Monte Carlo: BPQMC accesses frustrated lattices (t > 0) satisfying time-reversal symmetry (Theta^2 = +I) at fixed particle number Nb with rank-1 and rank-2 vector propagation in O(N_tau N^2) time, while WLQMC/SSE cover unfrustrated regimes." width="760">
-</p>
-
 This repository provides the unified MPI Fortran 90 production solver across
 1D chain, triangular, and kagome lattices, QuSpin Exact Diagonalization (ED)
 references, keyed `bpqmc.nml` input validation, and an automated workflow to

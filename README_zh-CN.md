@@ -22,10 +22,6 @@
 由于 rank-1 玻色凝聚试探矢量在高斯虚时传播下保持封闭，玻色 Fock 积和式交叠精确塌缩为标量多项式
 $`[P^\dagger B(\tau, 0) P]^{N_b}`$，从而将单次扫描复杂度降至 $`O(N_\tau N^2)`$，既无需受限于化学势求迹收敛上界，也完全消除了 $`N \times N`$ 矩阵求逆。
 
-<p align="center">
-  <img src="docs/assets/territory.svg" alt="无符号玻色子投影量子蒙特卡洛区域示意图：BPQMC 在固定粒子数 Nb 下通过时间反演对称性（Theta^2 = +I）与 rank-1/rank-2 矢量传播以 O(N_tau N^2) 复杂度覆盖阻挫（t > 0）区域，WLQMC/SSE 覆盖非阻挫区域。" width="760">
-</p>
-
 本仓库提供统一的多晶格 MPI Fortran 90 生产级求解器（支持一维链、三角晶格与笼目晶格）、QuSpin 精确对角化（ED）对照工具、带版本校验的 `bpqmc.nml` 输入体系，以及全自动的小体系基准复现工作流。
 **开展新的计算，扩展晶格或观测量，基于源码持续构建。** 仓库采用 [MIT 协议](LICENSE) 开源。
 
