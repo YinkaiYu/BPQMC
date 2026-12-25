@@ -32,6 +32,20 @@ Using symmetric second-order Trotter splitting $e^{-\Delta\tau \hat H} \approx e
 
 Because Gaussian propagators map rank-1 condensed states to rank-1 states, BPQMC evolves only an $N_{\text{dim}}$-component right vector $U_R(\tau) \propto B(\tau, 0)P$ and left row vector $U_L(\tau) \propto P^\dagger B(2\theta, \tau)$, rescaled every `Nwrap` slices via `DZNRM2`/`ZDSCAL` while accumulating `log_norm_ur` and `log_norm_ul`. This reduces sweep complexity to $O(N_\tau N_{\text{dim}}^2)$ and single-site Metropolis updates to $O(1)$ after evaluating $\Delta_{\text{term}} = \Delta_i U_R(i) U_L(i) / (U_L \cdot U_R)$.
 
+## Optional Adaptive Step-Size Control & Correlated Two-Site Updates
+
+For high-boson-number ($N_b \gg 1$) and strong-coupling campaigns, `&sampling` provides two backward-compatible local-updater controls (both disabled by default):
+
+1. **Warmup/thermalization-only step-size controller (`auto_shift = .true.`):**
+   Maintains separate active step sizes `shiftLoc_ch(1)` (`U1`) and `shiftLoc_ch(2)` (`U2`), bounded within `[shift_min, shift_max]` (defaults `1.0d-4` and `10.0d0`) and driven in log-space toward `target_accept` (default `0.50d0`) with damped proportional updates and fast rescue branches when acceptance drops near `0` or saturates near `1`. Adaptation runs only during `is_warm` warmup sweeps and any `Nthermal` thermalization bins, then freezes before production measurement bins start so Markov stationarity and detailed balance remain exact during measurement. Final frozen values are logged in `info.txt`. This control applies to `updater = 'local'`; HMC hybrid-local sweeps stay frozen.
+
+2. **Correlated two-site auxiliary-field moves (`pair_move_prob > 0`):**
+   Because the auxiliary-field matrix $V_\tau(\phi)$ is diagonal, modifying two distinct sites $i \neq j$ simultaneously at slice $\tau$ produces no determinant cross-term in the rank-1 bosonic overlap ratio:
+   ```math
+   r_b^{(ij)} = \frac{P_L^\dagger (I_N + \Delta_i E_{ii} + \Delta_j E_{jj}) P_R}{P_L^\dagger P_R} = 1 + \frac{\Delta_i U_L(i) U_R(i) + \Delta_j U_L(j) U_R(j)}{U_L \cdot U_R} = 1 + \frac{\Delta_i}{N_b}\overline{G}_{ii} + \frac{\Delta_j}{N_b}\overline{G}_{jj}.
+   ```
+   Each pair update stays $O(1)$ using numerically accurate `expm1` and `clog1p` evaluation and difference-of-squares Gaussian log-ratios $-\frac{1}{2}[(\phi_i' - \phi_i)(\phi_i' + \phi_i) + (\phi_j' - \phi_j)(\phi_j' + \phi_j)]$. At each site slot $i$, a state-independent partner $j \neq i$ is drawn with equal probability from nearest-neighbor bonds or uniformly across all distinct sites, followed by a symmetric move kernel that mixes antisymmetric shifts $(\phi_i + \delta, \phi_j - \delta)$ (probability `0.50`), scale-free exact site swaps $(\phi_j, \phi_i)$ (probability `0.35`, with Gaussian ratio $1$), and symmetric shifts $(\phi_i + \delta, \phi_j + \delta)$ (probability `0.15`, ensuring irreducibility even at `pair_move_prob = 1.0`).
+
 ## Trial-State Perturbation Modes (`iniHam`)
 
 - `-1`: trial vector localized on sublattice/orbital 1

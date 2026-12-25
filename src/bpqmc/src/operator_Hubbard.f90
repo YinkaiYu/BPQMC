@@ -6,11 +6,13 @@ module OperatorHubbard_mod
     type :: AccCounter
         real(kind=8), private :: NC_eff_up = 0.d0, ACC_eff_up = 0.d0
         real(kind=8), public :: acc = 0.d0
+        integer, public :: nbins_active = 0
     contains
-        procedure :: init  => Acc_init
-        procedure :: reset => Acc_reset
-        procedure :: count => Acc_count
-        procedure :: ratio => Acc_calc_ratio
+        procedure :: init          => Acc_init
+        procedure :: reset         => Acc_reset
+        procedure :: count         => Acc_count
+        procedure :: ratio         => Acc_calc_ratio
+        procedure :: current_ratio => Acc_current_ratio
     end type AccCounter
 
     type :: OperatorHubbard
@@ -20,7 +22,7 @@ module OperatorHubbard_mod
 
         complex(kind=8), public :: Delta = (0.d0, 0.d0)
         complex(kind=8), public :: ratio_gaussian = (1.d0, 0.d0)
-        type(AccCounter), public :: Acc_U_local, Acc_U_therm
+        type(AccCounter), public :: Acc_U_local, Acc_U_therm, Acc_U_pair, Acc_U_pair_shift
     contains
         procedure          :: set       => opU_set
         procedure          :: get_alpha => opU_get_alpha
@@ -105,6 +107,7 @@ contains
     subroutine Acc_init(this)
         class(AccCounter), intent(inout) :: this
         this%acc = 0.d0
+        this%nbins_active = 0
         this%NC_eff_up = 0.d0
         this%ACC_eff_up = 0.d0
         return
@@ -129,7 +132,22 @@ contains
         class(AccCounter), intent(inout) :: this
         if (this%NC_eff_up > 0.d0) then
             this%acc = this%acc + this%ACC_eff_up / this%NC_eff_up
+            this%nbins_active = this%nbins_active + 1
         endif
         return
     end subroutine Acc_calc_ratio
+
+    subroutine Acc_current_ratio(this, ratio_val, has_samples)
+        class(AccCounter), intent(in) :: this
+        real(kind=8), intent(out) :: ratio_val
+        logical, intent(out) :: has_samples
+        if (this%NC_eff_up > 0.d0) then
+            ratio_val = this%ACC_eff_up / this%NC_eff_up
+            has_samples = .true.
+        else
+            ratio_val = 0.d0
+            has_samples = .false.
+        endif
+        return
+    end subroutine Acc_current_ratio
 end module OperatorHubbard_mod

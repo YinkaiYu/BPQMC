@@ -18,12 +18,19 @@ python3 scripts/doctor.py --python-ed /path/to/quspin/python
 
 ## Building and Running an Example
 
+See the [curated examples index](../examples/README.md) for all nine runnable
+configurations across lattices, phases, trial states, and updaters.
+
 ```bash
 make build
 python3 scripts/run_example.py 1d_chain
 python3 scripts/run_example.py triangular_u1
+python3 scripts/run_example.py triangular_sf
+python3 scripts/run_example.py triangular_droplet
 python3 scripts/run_example.py triangular_hmc
 python3 scripts/run_example.py kagome_u1_u2
+python3 scripts/run_example.py kagome_psf
+python3 scripts/run_example.py kagome_hex_collapse
 python3 scripts/run_example.py rank1_attractive
 ```
 
@@ -47,7 +54,27 @@ python3 scripts/run_example.py rank1_attractive
     imbalance = 0.0d0                ! kagome sublattice bias only
     allow_sign_problem = .false.
 /
+&sampling
+    Nwrap = 5
+    Nbin = 40
+    Nsweep = 25
+    shiftLoc = 1.5d0
+    auto_shift = .false.             ! optional warmup/Nthermal-only step-size adaptation (local updater)
+    target_accept = 0.50d0           ! target acceptance in (0, 1) when auto_shift = .true.
+    shift_min = 1.0d-4               ! lower bound (> 0) for adapted step sizes
+    shift_max = 10.0d0               ! upper bound (>= shift_min) for adapted step sizes
+    pair_move_prob = 0.0d0           ! probability in [0, 1] of correlated two-site auxiliary-field moves
+/
 ```
+
+When `auto_shift = .false.` and `pair_move_prob = 0.0d0` (defaults), all existing
+inputs reproduce bit-for-bit identical Markov chains. Setting `auto_shift = .true.`
+adapts separate step sizes for the `U1` and `U2` channels exclusively during
+warmup (`is_warm`) and any `Nthermal` thermalization bins, then strictly freezes
+them before production measurement bins begin. Setting `pair_move_prob > 0`
+mixes exact $O(1)$ correlated two-site updates (antisymmetric shifts, exact
+site swaps, and symmetric shifts on nearest-neighbor and random site pairs) to
+reduce metastable multi-site trapping at strong coupling.
 
 Legacy `paramC_sets.txt` files are intentionally rejected at runtime so legacy
 `RU1`/`RU2` values cannot be misread; convert them explicitly with

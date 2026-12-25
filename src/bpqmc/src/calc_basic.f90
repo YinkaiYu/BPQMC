@@ -33,6 +33,13 @@ module CalcBasic ! Global parameters and keyed namelist input
     real(kind=8),           public,     save    :: imbalance = 0.0d0
 ! update parameters
     real(kind=8),           public              :: shiftLoc = 1.0d0
+    logical,                public,     save    :: auto_shift = .false.
+    real(kind=8),           public,     save    :: target_accept = 0.50d0
+    real(kind=8),           public,     save    :: shift_min = 1.0d-4
+    real(kind=8),           public,     save    :: shift_max = 10.0d0
+    real(kind=8),           public,     save    :: pair_move_prob = 0.0d0
+    real(kind=8),           public,     save    :: shiftLoc_ch(Naux) = 1.0d0
+    logical,                public,     save    :: shift_frozen = .true.
     logical,                public              :: is_global = .false. ! true => HMC, false => local
     integer,                public              :: Nfrog = 10
     integer,                public              :: NfrogJitter = 0
@@ -81,7 +88,8 @@ contains
         namelist /bpqmc_meta/ schema
         namelist /model/ lattice_type, trial_type, updater, t_hop, U1, U2, Nbos, imbalance, allow_sign_problem
         namelist /lattice/ Nlx, Nly, Ltrot, Beta, NlxTherm, NlyTherm, LtrotTherm
-        namelist /sampling/ Nwrap, Nbin, Nsweep, shiftLoc, is_tau, Nthermal, is_warm, Nwarm, shiftWarm
+        namelist /sampling/ Nwrap, Nbin, Nsweep, shiftLoc, is_tau, Nthermal, is_warm, Nwarm, shiftWarm, &
+                            auto_shift, target_accept, shift_min, shift_max, pair_move_prob
         namelist /hmc/ Nfrog, NfrogJitter, hmc_hybrid_local_sweeps, hmc_dt, hmc_mass, &
                        hmc_mass_spatial_uniform, hmc_mass_spatial_lowk, hmc_mass_spatial_lowk_shells, &
                        hmc_mass_spatial_midk, hmc_mass_spatial_midk_shells, &
@@ -196,6 +204,11 @@ contains
         call MPI_BCAST(imbalance, 1, MPI_Real8, 0, MPI_COMM_WORLD, IERR)
 
         call MPI_BCAST(shiftLoc, 1, MPI_Real8, 0, MPI_COMM_WORLD, IERR)
+        call MPI_BCAST(auto_shift, 1, MPI_Logical, 0, MPI_COMM_WORLD, IERR)
+        call MPI_BCAST(target_accept, 1, MPI_Real8, 0, MPI_COMM_WORLD, IERR)
+        call MPI_BCAST(shift_min, 1, MPI_Real8, 0, MPI_COMM_WORLD, IERR)
+        call MPI_BCAST(shift_max, 1, MPI_Real8, 0, MPI_COMM_WORLD, IERR)
+        call MPI_BCAST(pair_move_prob, 1, MPI_Real8, 0, MPI_COMM_WORLD, IERR)
         call MPI_BCAST(hmc_dt, 1, MPI_Real8, 0, MPI_COMM_WORLD, IERR)
         call MPI_BCAST(hmc_mass, 1, MPI_Real8, 0, MPI_COMM_WORLD, IERR)
         call MPI_BCAST(hmc_mass_spatial_uniform, 1, MPI_Real8, 0, MPI_COMM_WORLD, IERR)
@@ -327,6 +340,21 @@ contains
         if (Nwrap <= 0) call abort_with_message("Nwrap must be positive")
         if (Nbin <= 0) call abort_with_message("Nbin must be positive")
         if (Nsweep <= 0) call abort_with_message("Nsweep must be positive")
+        if (target_accept <= 0.d0 .or. target_accept >= 1.d0) then
+            call abort_with_message("target_accept must satisfy 0 < target_accept < 1")
+        endif
+        if (shift_min <= 0.d0) call abort_with_message("shift_min must be positive")
+        if (shift_max < shift_min) call abort_with_message("shift_max must be >= shift_min")
+        if (pair_move_prob < 0.d0 .or. pair_move_prob > 1.d0) then
+            call abort_with_message("pair_move_prob must satisfy 0 <= pair_move_prob <= 1")
+        endif
+        if (auto_shift .and. .not. is_global) then
+            shiftLoc_ch(:) = max(shift_min, min(shift_max, abs(shiftLoc)))
+            shift_frozen = .false.
+        else
+            shiftLoc_ch(:) = abs(shiftLoc)
+            shift_frozen = .true.
+        endif
 
         if (is_global) then
             if (Ltrot <= 0) call abort_with_message("Ltrot must be positive in HMC mode")
@@ -565,6 +593,15 @@ contains
                 write(50,*) 'HMC site block size                            :', hmc_block_sites
             else
                 write(50,*) 'Local update auxiliary field magnitude Shift   :', shiftLoc
+                write(50,*) 'Auto shift adaptation (warmup/Nthermal only)   :', auto_shift
+                if (auto_shift) then
+                    write(50,*) 'Auto shift target acceptance                   :', target_accept
+                    write(50,*) 'Auto shift bounds (min, max)                   :', shift_min, shift_max
+                endif
+                write(50,*) 'Correlated two-site pair move probability      :', pair_move_prob
+            endif
+            if (is_global .and. auto_shift) then
+                write(50,*) 'NOTE: auto_shift applies only to updater=local and is inactive in HMC mode.'
             endif
             if (is_warm) then
                 write(50,*) '# Warm                                         :', Nwarm

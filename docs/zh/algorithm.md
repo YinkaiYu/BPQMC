@@ -32,6 +32,20 @@
 
 高斯传播子将 rank-1 凝聚态映射为 rank-1 态，因此只需演化长度为 $N_{\text{dim}}$ 的右矢 $U_R(\tau) \propto B(\tau, 0)P$ 与左矢 $U_L(\tau) \propto P^\dagger B(2\theta, \tau)$，每隔 `Nwrap` 步调用 `DZNRM2`/`ZDSCAL` 归一化并累积 `log_norm_ur` 与 `log_norm_ul`，使单次扫描复杂度降至 $O(N_\tau N_{\text{dim}}^2)$。
 
+## 可选自适应步长控制与关联双格点更新
+
+针对高粒子数（$N_b \gg 1$）与强耦合相图扫描，`&sampling` 提供两个默认关闭、完全向后兼容的局域采样增强选项：
+
+1. **仅限预热/热化阶段的自适应步长控制器（`auto_shift = .true.`）：**
+   为 `U1` 与 `U2` 两个交互通道分别维护独立步长 `shiftLoc_ch(1)`、`shiftLoc_ch(2)`，约束在 `[shift_min, shift_max]`（默认 `1.0d-4` 与 `10.0d0`）内，并在对数空间向 `target_accept`（默认 `0.50d0`）做阻尼比例更新（当接受率接近 `0` 或 `1` 时启用快速脱困步长）。步长调整严格限定在 `is_warm` 预热扫描及前 `Nthermal` 个热化分箱内，进入正式测量分箱前即完全冻结并写入 `info.txt`，从而保证测量阶段细致平衡与平稳分布严格成立。该选项仅作用于 `updater = 'local'`，HMC 混合局域扫描保持冻结。
+
+2. **关联双格点辅助场更新（`pair_move_prob > 0`）：**
+   由于辅助场传播矩阵 $V_\tau(\phi)$ 为对角矩阵，在时间片 $\tau$ 同时更新两个不同格点 $i \neq j$ 时，rank-1 玻色交叠比不存在任何行列式交叉项：
+   ```math
+   r_b^{(ij)} = \frac{P_L^\dagger (I_N + \Delta_i E_{ii} + \Delta_j E_{jj}) P_R}{P_L^\dagger P_R} = 1 + \frac{\Delta_i U_L(i) U_R(i) + \Delta_j U_L(j) U_R(j)}{U_L \cdot U_R} = 1 + \frac{\Delta_i}{N_b}\overline{G}_{ii} + \frac{\Delta_j}{N_b}\overline{G}_{jj}.
+   ```
+   每次双格点更新仍为 $O(1)$ 代价，并采用高精度的 `expm1`、`clog1p` 与平方差形式的高斯对数比 $-\frac{1}{2}[(\phi_i' - \phi_i)(\phi_i' + \phi_i) + (\phi_j' - \phi_j)(\phi_j' + \phi_j)]$。在每个格点槽位 $i$ 上，程序以与场无关的方式等概率从近邻键或全晶格其余格点中选取配对格点 $j \neq i$，再采用满足严格细致平衡的对称提议核：反对称平移 $(\phi_i + \delta, \phi_j - \delta)$（概率 `0.50`）、无标度精确格点交换 $(\phi_j, \phi_i)$（概率 `0.35`，高斯权重比为 $1$）以及对称平移 $(\phi_i + \delta, \phi_j + \delta)$（概率 `0.15`，确保即便 `pair_move_prob = 1.0` 仍具备遍历性）。
+
 ## 试探态微扰模式（`iniHam`）
 
 - `-1`：局域于子格/轨道 1

@@ -41,7 +41,7 @@ program BPQMC
             if (is_global) then
                 call Sweep_global%therm(iseed)
             else
-                call Sweep_local%therm(Prop, WrList, iseed)
+                call Sweep_local%therm(Prop, WrList, iseed, allow_adapt=auto_shift)
             endif
         enddo
         if (is_global) then
@@ -51,6 +51,11 @@ program BPQMC
         endif
     else
         if (IRANK == 0) write(50,*) "Skipping Bosonic warm-up"
+    endif
+
+    if (.not. is_global .and. auto_shift .and. Nthermal <= 0) then
+        shift_frozen = .true.
+        call Sweep_local%ctrl_print_shift('AutoShift frozen')
     endif
 
     if (is_global) call Sweep_global%reset_diag()
@@ -63,8 +68,12 @@ program BPQMC
             call Sweep_global%sweep(Prop, WrList, iseed, is_beta, istau_tmp)
             call Fourier%preq(Obs_equal_hmc)
         else
-            call Sweep_local%sweep(Prop, WrList, iseed, is_beta, istau_tmp)
+            call Sweep_local%sweep(Prop, WrList, iseed, is_beta, istau_tmp, allow_adapt=(auto_shift .and. nbc <= Nthermal))
             call Fourier%preq(Obs_equal)
+            if (auto_shift .and. Nthermal > 0 .and. nbc == Nthermal) then
+                shift_frozen = .true.
+                call Sweep_local%ctrl_print_shift('AutoShift frozen')
+            endif
         endif
         if (istau_tmp) then
             if (is_global) then
@@ -74,6 +83,10 @@ program BPQMC
             endif
         endif
     enddo
+    if (.not. is_global .and. auto_shift .and. .not. shift_frozen) then
+        shift_frozen = .true.
+        call Sweep_local%ctrl_print_shift('AutoShift frozen')
+    endif
 
     if (is_global) then
         call Sweep_global%ctrl_print(istau_tmp)
