@@ -6,6 +6,8 @@ module LocalU_mod
 
     public
     private :: LocalU_metro, LocalU_metro_therm, clog1p
+    integer, save :: small_ov_warn_count = 0
+    integer, parameter :: MAX_SMALL_OV_WARN = 20
 
 contains
     subroutine LocalU_init(Op_U)
@@ -48,7 +50,10 @@ contains
         ratio_exp = Op_U%ratio_gaussian
         uur_old = Prop%UUR(ii, 1)
         if (abs(Prop%overlap) < 1.d-14) then
-            write(6,*) "Warning: small overlap in LocalU_metro, tau=", ntau, "site=", ii
+            small_ov_warn_count = small_ov_warn_count + 1
+            if (small_ov_warn_count <= MAX_SMALL_OV_WARN) then
+                write(6,*) "Warning: small overlap in LocalU_metro, tau=", ntau, "site=", ii
+            endif
         endif
 
         delta_term = Op_U%Delta * uur_old * Prop%UUL(1, ii) / Prop%overlap

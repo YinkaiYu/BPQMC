@@ -8,10 +8,13 @@ module Stabilize_mod
     public :: Wrap_pre, Wrap_L, Wrap_R, Wrap_tau
     public :: Stabilize_init, Stabilize_clear
     logical :: warned_wrap_tau
+    integer :: wrap_warn_count
+    integer, parameter :: MAX_WRAP_WARN = 20
 
 contains
     subroutine Stabilize_init()
         warned_wrap_tau = .false.
+        wrap_warn_count = 0
         return
     end subroutine Stabilize_init
 
@@ -82,7 +85,15 @@ contains
         dif_wr = norm_diff_vec(Prop%UUR(:,1), WrList%URlist(:,1,nt_st), Ndim)
         Prop%Xmaxm = max(Prop%Xmaxm, dif_wr)
         Prop%Xmeanm = Prop%Xmeanm + dif_wr
-        if (dif_wr > norm_threshold) write(6,*) "wrap_L UR diff at nt=", nt, " diff=", dif_wr, " rank=", IRANK
+        if (dif_wr > norm_threshold) then
+            wrap_warn_count = wrap_warn_count + 1
+            if (wrap_warn_count <= MAX_WRAP_WARN) then
+                write(6,*) "wrap_L UR diff at nt=", nt, " diff=", dif_wr, " rank=", IRANK
+                if (wrap_warn_count == MAX_WRAP_WARN) then
+                    write(6,*) "Note: further wrap diff warnings suppressed; full summary in control file."
+                endif
+            endif
+        endif
         Prop%UUR(1:Ndim, 1) = WrList%URlist(1:Ndim, 1, nt_st)
         Prop%log_norm_ur = WrList%log_ur_list(nt_st)
         WrList%ULlist(1, 1:Ndim, nt_st) = Prop%UUL(1, 1:Ndim)
@@ -108,7 +119,15 @@ contains
         dif_wr = norm_diff_vec(Prop%UUL(1,:), WrList%ULlist(1,1:Ndim,nt_st), Ndim)
         Prop%Xmaxm = max(Prop%Xmaxm, dif_wr)
         Prop%Xmeanm = Prop%Xmeanm + dif_wr
-        if (dif_wr > norm_threshold) write(6,*) "wrap_R UL diff at nt=", nt, " diff=", dif_wr, " rank=", IRANK
+        if (dif_wr > norm_threshold) then
+            wrap_warn_count = wrap_warn_count + 1
+            if (wrap_warn_count <= MAX_WRAP_WARN) then
+                write(6,*) "wrap_R UL diff at nt=", nt, " diff=", dif_wr, " rank=", IRANK
+                if (wrap_warn_count == MAX_WRAP_WARN) then
+                    write(6,*) "Note: further wrap diff warnings suppressed; full summary in control file."
+                endif
+            endif
+        endif
         Prop%UUL(1, 1:Ndim) = WrList%ULlist(1, 1:Ndim, nt_st)
         Prop%log_norm_ul = WrList%log_ul_list(nt_st)
         WrList%URlist(1:Ndim, 1, nt_st) = Prop%UUR(1:Ndim, 1)
