@@ -284,6 +284,29 @@ class ChallengerRegressionTests(unittest.TestCase):
             e_mean, e_sem = blocking_stats(read_scalar_series(d / "energy")[5:])
             self.assertLessEqual(abs(e_mean - ed_obs["energy"]), max(0.04, 4.0 * e_sem))
 
+    def test_large_nbos_ipr_avoids_int32_overflow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "large_nbos"
+            _write_run_files(
+                d,
+                lattice="1d_chain",
+                trial="rank2_product",
+                updater="local",
+                u1=0.0,
+                u2=0.0,
+                nbos=60000,
+                nlx=4,
+                nly=1,
+                ltrot=4,
+                beta=0.4,
+                nbin=3,
+                nsweep=1,
+                nwarm=1,
+            )
+            subprocess.run(["mpirun", "-np", "1", str(EXE)], cwd=d, env=_base_env(), check=True, capture_output=True, text=True)
+            ipr_vals = read_scalar_series(d / "IPR")
+            self.assertTrue(all(abs(v - 0.25) < 1.0e-10 for v in ipr_vals), f"Expected IPR=0.25 without int32 overflow, got {ipr_vals}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -136,8 +136,7 @@ contains
         endif
 
         if (is_rank1) then
-            ov_phase = overlap / ov_abs
-            sgn = ov_phase ** Nbos
+            sgn = exp(dcmplx(0.d0, dble(Nbos) * atan2(aimag(overlap), real(overlap))))
         else
             sgn = dcmplx(1.d0, 0.d0)
         endif
@@ -170,7 +169,7 @@ contains
 
         do ii = 1, Ndim
             this%density_up = this%density_up + real(Grupc(ii,ii)) / dble(Lq)
-            this%IPR        = this%IPR        + real(Grupc(ii,ii) * Grupc(ii,ii)) / dble(Nbos**2)
+            this%IPR        = this%IPR        + real(Grupc(ii,ii) * Grupc(ii,ii)) / (dble(Nbos) ** 2)
             this%num_up     = this%num_up     + real(Grupc(ii,ii))
             if (is_rank1) then
                 sq_sample = sq_sample + (GGfactor * real(Grupc(ii,ii) * Grupc(ii,ii)) + real(Grupc(ii,ii))) / dble(Lq)
