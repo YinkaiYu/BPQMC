@@ -24,9 +24,13 @@ ground-state projector formalism through global time-reversal symmetry
 ($`\Theta^2 = +I`$) after Hubbard–Stratonovich decoupling.** Because rank-1
 bosonic condensate trial vectors stay closed under Gaussian imaginary-time
 propagation, the permanent overlap collapses to a scalar polynomial
-$`[P^\dagger B(\tau, 0) P]^{N_b}`$, lowering per-sweep complexity to
-$`O(N_\tau N^2)`$ with no chemical-potential trace-convergence bound and no
-$`N \times N`$ matrix inversions.
+$`[P^\dagger B(\tau, 0) P]^{N_b}`$. Combined with an automatic IEEE-754
+machine-precision sparse CSR Taylor kinetic propagator (for $`N \ge 64`$ and
+$`\eta = \frac{1}{2}\Delta\tau \|T\|_1 \le 1.0`$), per-sweep complexity scales
+as $`O(N_\tau N)`$ (falling back seamlessly to dense $`O(N_\tau N^2)`$
+eigendecomposition for small lattices or stiff time steps), with no
+chemical-potential trace-convergence bound and no $`N \times N`$ matrix
+inversions.
 
 This repository provides the unified MPI Fortran 90 production solver across
 1D chain, triangular, and kagome lattices, QuSpin Exact Diagonalization (ED)
@@ -66,13 +70,42 @@ and continuous Gaussian Hubbard–Stratonovich fields, BPQMC supports:
     $`|\Phi_T^{(1)}(P)\rangle \propto (\hat a^\dagger P)^{N_b}|0\rangle`$
     with $`U_1 = 0`$ and $`U_2 \le 0`$, sign-free for real TRS
     ($`\Theta = \mathcal{K}`$, $`\Theta^2 = +I`$) and even $`N_b`$.
-- **Samplers (`updater`):**
+- **Samplers & Algorithmic Accelerators (`updater` & `&sampling`):**
   - `local` *(primary production updater)*: $`O(1)`$ rank-1 vector Metropolis
     ratio $`r_b = 1 + (\Delta_i / N_b)\bar G_{ii}`$ with periodic $`L_2`$
     stabilization, used for all production runs.
+  - **Warmup-only step-size adaptation (`auto_shift`):** optional per-channel
+    controller for `U1` and `U2` (default `.false.`, `target_accept = 0.50d0`,
+    `shift_min = 1.0d-4`, `shift_max = 10.0d0`) that tunes step sizes strictly
+    during `is_warm` / `Nthermal` and freezes them before production bins so
+    detailed balance remains exact.
+  - **Correlated two-site updates (`pair_move_prob`):** optional exact $`O(1)`$
+    pair proposals (antisymmetric shifts, scale-free site swaps, and symmetric
+    shifts on nearest-neighbor and random pairs; default `0.0d0`) with zero
+    determinant cross-term, overcoming metastable multi-site trapping at strong
+    coupling.
+  - **Automatic $`O(N_\tau N)`$ sparse CSR kinetic propagator:** activates
+    automatically when $`N \ge 64`$ and $`\eta = \frac{1}{2}\Delta\tau \|T\|_1 \le 1.0`$,
+    evaluating $`e^{\mp \Delta\tau T / 2}`$ in L1/L2 cache via dynamic-order
+    Horner Taylor series to $`< 5 \times 10^{-15}`$ relative $`L_2`$ error
+    (measured **55.5×** faster and **1,072×** smaller storage per matrix than
+    dense `DGEMM` on single-threaded kagome $`L = 48`$, $`N = 6912`$).
   - `hmc` *(optional experimental)*: leapfrog Hybrid Monte Carlo with Fourier
     spatial-shell mass preconditioning and hybrid local sweeps for future
     large-$`N_b`$ exploration.
+
+## Flagship Paper Physics Examples
+
+After `make build`, run any of the four paper-regime showcases in seconds on a
+single CPU core via `python3 scripts/run_example.py <name>` (all nine curated
+examples are listed in [examples/README.md](examples/README.md)):
+
+| Example | Lattice & Filling | $(U_1, U_2)$ | Sampling Controls | Signature Observable |
+| --- | --- | --- | --- | --- |
+| [`triangular_sf`](examples/triangular_sf/README.md) | Triangular $`6\times 6`$, $`N_b = 36`$ ($`n = 2`$) | $`(0.05, 0.0)`$ | `auto_shift = .true.` | Frustrated $`\pm\mathbf K`$ superfluid ($`R_{\mathrm{SF}}(\mathbf K) \approx 1`$) |
+| [`triangular_droplet`](examples/triangular_droplet/README.md) | Triangular $`12\times 12`$, $`N_b = 288`$ ($`n = 4`$) | $`(10.0, 0.0)`$ | `auto_shift = .true.`, `pair_move_prob = 0.1` | Self-bound droplet ($`\overline{\mathrm{IPR}} \gg L^{-2}`$) |
+| [`kagome_psf`](examples/kagome_psf/README.md) | Kagome $`6\times 6\times 3`$, $`N_b = 108`$ ($`n = 2`$) | $`(0.002, 0.0)`$ | `auto_shift = .true.` | Flat-band pair superfluid ($`R_{\mathrm{PSF}}(\mathbf\Gamma) \approx 0.92`$) |
+| [`kagome_hex_collapse`](examples/kagome_hex_collapse/README.md) | Kagome $`6\times 6\times 3`$, $`N_b = 216`$ ($`n = 2`$) | $`(10.0, 0.0)`$ | `auto_shift = .true.`, `pair_move_prob = 0.2` | Hexagonal collapse ($`\overline{\mathrm{IPR}} \approx C_{\mathrm{NN}} \approx 1/6`$) |
 
 See [Algorithm and conventions](docs/algorithm.md) and
 [Observables and output files](docs/observables.md) for HS factors, rank-1
@@ -84,9 +117,24 @@ channels with matching QuSpin ED tests.
 
 ## Work with your agent
 
-Copy one of these task prompts to your coding agent. The [Agent guide](AGENTS.md)
-and [Research workflows](docs/agent-workflows.md) provide the repository map,
-physical contracts, and verification commands:
+### One-Prompt Agent Reproduction
+
+Paste this single prompt into your coding agent to clone, build, verify every
+test suite, and run all four flagship paper examples:
+
+```text
+Clone https://github.com/YinkaiYu/BPQMC, read AGENTS.md, run
+scripts/doctor.py --python-ed /path/to/quspin/python, build with make build,
+verify make check, make physics PYTHON_ED=/path/to/quspin/python, and
+make docs-check, then run python3 scripts/run_example.py for triangular_sf,
+triangular_droplet, kagome_psf, and kagome_hex_collapse. Summarize the check
+results and signature observables (R_SF(K), IPR, R_PSF(Gamma), C_NN).
+```
+
+### More Task Prompts
+
+The [Agent guide](AGENTS.md) and [Research workflows](docs/agent-workflows.md)
+provide the full repository map, physical contracts, and verification commands:
 
 ```text
 Get https://github.com/YinkaiYu/BPQMC, read AGENTS.md, run scripts/doctor.py

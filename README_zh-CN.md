@@ -20,7 +20,10 @@
 传统世界线与随机级数展开方法依赖局域矩阵元正性构造无符号采样，因而无法直接处理阻挫跃迁玻色体系。
 **BPQMC 在固定粒子数 $`N_b`$ 的正则系综基态投影框架下，利用 Hubbard–Stratonovich 解耦后的全局时间反演对称性（$`\Theta^2 = +I`$）严格保证权重非负。**
 由于 rank-1 玻色凝聚试探矢量在高斯虚时传播下保持封闭，玻色 Fock 积和式交叠精确塌缩为标量多项式
-$`[P^\dagger B(\tau, 0) P]^{N_b}`$，从而将单次扫描复杂度降至 $`O(N_\tau N^2)`$，既无需受限于化学势求迹收敛上界，也完全消除了 $`N \times N`$ 矩阵求逆。
+$`[P^\dagger B(\tau, 0) P]^{N_b}`$。结合自动启用的 IEEE-754 机器精度稀疏 CSR 泰勒动能传播器
+（当 $`N \ge 64`$ 且 $`\eta = \frac{1}{2}\Delta\tau \|T\|_1 \le 1.0`$ 时生效），单次扫描复杂度降至
+$`O(N_\tau N)`$（小晶格或较大时间步长自动回退至稠密 $`O(N_\tau N^2)`$ 本征分解），既无需受限于化学势求迹收敛上界，
+也完全消除了 $`N \times N`$ 矩阵求逆。
 
 本仓库提供统一的多晶格 MPI Fortran 90 生产级求解器（支持一维链、三角晶格与笼目晶格）、QuSpin 精确对角化（ED）对照工具、带版本校验的 `bpqmc.nml` 输入体系，以及全自动的小体系基准复现工作流。
 **开展新的计算，扩展晶格或观测量，基于源码持续构建。** 仓库采用 [MIT 协议](LICENSE) 开源。
@@ -49,9 +52,23 @@ $`[P^\dagger B(\tau, 0) P]^{N_b}`$，从而将单次扫描复杂度降至 $`O(N_
   - `rank1`：单味凝聚试探态
     $`|\Phi_T^{(1)}(P)\rangle \propto (\hat a^\dagger P)^{N_b}|0\rangle`$，
     在 $`U_1 = 0`$、$`U_2 \le 0`$、实数时间反演对称性（$`\Theta = \mathcal{K}`$，$`\Theta^2 = +I`$）及偶数 $`N_b`$ 下无符号问题。
-- **采样算法（`updater`）：**
+- **采样算法与加速器（`updater` 与 `&sampling`）：**
   - `local` *（主力生产更新器）*：基于 $`O(1)`$ 更新比 $`r_b = 1 + (\Delta_i / N_b)\bar G_{ii}`$ 与周期性 $`L_2`$ 数值稳定的 rank-1 矢量局域 Metropolis 采样，用于全部生产计算；
+  - **仅限预热/热化阶段的自适应步长（`auto_shift`）：** 按 `U1` 与 `U2` 通道独立调节局域步长（默认 `.false.`，`target_accept = 0.50d0`，`shift_min = 1.0d-4`，`shift_max = 10.0d0`），严格在 `is_warm` / `Nthermal` 阶段自适应并在测量前冻结，保证细致平衡严格成立；
+  - **关联双格点更新（`pair_move_prob`）：** 默认 `0.0d0`，开启后混入精确 $`O(1)`$ 双格点提议（近邻与随机格点对上的反对称平移、无标度精确交换与对称平移），无行列式交叉项，用于突破强耦合多格点亚稳态囚禁；
+  - **自动 $`O(N_\tau N)`$ 稀疏 CSR 动能传播器：** 当 $`N \ge 64`$ 且 $`\eta = \frac{1}{2}\Delta\tau \|T\|_1 \le 1.0`$ 时自动在 L1/L2 缓存内以动态阶 Horner 泰勒级数计算 $`e^{\mp \Delta\tau T / 2}`$，相对 $`L_2`$ 误差 $`< 5 \times 10^{-15}`$（单线程笼目晶格 $`L = 48`$, $`N = 6912`$ 实测较稠密 `DGEMM` 加速 **55.5×**，单矩阵内存缩小 **1,072×**）；
   - `hmc` *（可选实验性更新器）*：带傅里叶空间壳层质量预处理与混合局域扫描的蛙跳混合蒙特卡洛，适用于未来大 $`N_b`$ 探索。
+
+## 论文四大代表性物理算例
+
+执行 `make build` 后，可通过 `python3 scripts/run_example.py <name>` 在单核数秒内复现全部四个代表性物理态（全部 9 个算例见 [examples/README.md](examples/README.md)）：
+
+| 算例 | 晶格与填充 | $(U_1, U_2)$ | 采样控制 | 标志性观测量 |
+| --- | --- | --- | --- | --- |
+| [`triangular_sf`](examples/triangular_sf/README.md) | 三角晶格 $`6\times 6`$, $`N_b = 36`$ ($`n = 2`$) | $`(0.05, 0.0)`$ | `auto_shift = .true.` | 阻挫 $`\pm\mathbf K`$ 超流（$`R_{\mathrm{SF}}(\mathbf K) \approx 1`$） |
+| [`triangular_droplet`](examples/triangular_droplet/README.md) | 三角晶格 $`12\times 12`$, $`N_b = 288`$ ($`n = 4`$) | $`(10.0, 0.0)`$ | `auto_shift = .true.`, `pair_move_prob = 0.1` | 自束缚液滴（$`\overline{\mathrm{IPR}} \gg L^{-2}`$） |
+| [`kagome_psf`](examples/kagome_psf/README.md) | 笼目晶格 $`6\times 6\times 3`$, $`N_b = 108`$ ($`n = 2`$) | $`(0.002, 0.0)`$ | `auto_shift = .true.` | 平带对超流（$`R_{\mathrm{PSF}}(\mathbf\Gamma) \approx 0.92`$） |
+| [`kagome_hex_collapse`](examples/kagome_hex_collapse/README.md) | 笼目晶格 $`6\times 6\times 3`$, $`N_b = 216`$ ($`n = 2`$) | $`(10.0, 0.0)`$ | `auto_shift = .true.`, `pair_move_prob = 0.2` | 平带六边形塌缩（$`\overline{\mathrm{IPR}} \approx C_{\mathrm{NN}} \approx 1/6`$） |
 
 有关 HS 因子、rank-1 格林函数重构及等时观测量定义，请参阅 [算法原理](docs/zh/algorithm.md) 与 [可观测量](docs/zh/observables.md)。
 
@@ -59,7 +76,21 @@ $`[P^\dagger B(\tau, 0) P]^{N_b}`$，从而将单次扫描复杂度降至 $`O(N_
 
 ## 和你的 Agent 一起使用
 
-可以直接向你的 coding agent 复制发送如下指令。[Agent 指南](docs/zh/agents.md) 与 [科研工作流](docs/zh/agent-workflows.md) 提供了完整代码地图、物理约定和校验命令：
+### 一句话 Agent 复现指令
+
+将下面这段指令直接发给你的 coding agent，即可完成克隆、编译、全套测试与四个论文代表性算例运行：
+
+```text
+克隆 https://github.com/YinkaiYu/BPQMC，阅读 AGENTS.md，使用我的 QuSpin Python 环境运行
+scripts/doctor.py --python-ed /path/to/quspin/python，执行 make build 编译求解器，依次通过
+make check、make physics PYTHON_ED=/path/to/quspin/python 与 make docs-check，随后运行
+python3 scripts/run_example.py 跑完 triangular_sf、triangular_droplet、kagome_psf 与
+kagome_hex_collapse 四个算例，并汇总检查结果与标志性观测量（R_SF(K)、IPR、R_PSF(Gamma)、C_NN）。
+```
+
+### 更多任务指令
+
+[Agent 指南](docs/zh/agents.md) 与 [科研工作流](docs/zh/agent-workflows.md) 提供了完整代码地图、物理约定和校验命令：
 
 ```text
 获取 https://github.com/YinkaiYu/BPQMC，阅读 AGENTS.md，使用我的 QuSpin Python 环境运行

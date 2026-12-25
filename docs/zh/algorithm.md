@@ -30,7 +30,24 @@
 
 ## Rank-1 矢量传播与数值稳定
 
-高斯传播子将 rank-1 凝聚态映射为 rank-1 态，因此只需演化长度为 $N_{\text{dim}}$ 的右矢 $U_R(\tau) \propto B(\tau, 0)P$ 与左矢 $U_L(\tau) \propto P^\dagger B(2\theta, \tau)$，每隔 `Nwrap` 步调用 `DZNRM2`/`ZDSCAL` 归一化并累积 `log_norm_ur` 与 `log_norm_ul`，使单次扫描复杂度降至 $O(N_\tau N_{\text{dim}}^2)$。
+高斯传播子将 rank-1 凝聚态映射为 rank-1 态，因此只需演化长度为 $N_{\text{dim}}$ 的右矢 $U_R(\tau) \propto B(\tau, 0)P$ 与左矢 $U_L(\tau) \propto P^\dagger B(2\theta, \tau)$，每隔 `Nwrap` 步调用 `DZNRM2`/`ZDSCAL` 归一化并累积 `log_norm_ur` 与 `log_norm_ul`。计算 $\Delta_{\text{term}} = \Delta_i U_R(i) U_L(i) / (U_L \cdot U_R)$ 后，单格点 Metropolis 更新保持 $O(1)$ 代价。
+
+### 自动 $O(N_\tau N)$ 稀疏 CSR 动能传播器
+
+`non_interact.f90` 直接从组装后的跃迁矩阵 `HamT` 提取压缩稀疏行（CSR）结构（自动适用于 `1d_chain`、`triangular`、`kagome`、子格 `imbalance` 以及未来任意稀疏晶格，无需硬编码邻接表）。当 $N_{\text{dim}} \ge 64$、矩阵满足稀疏条件（`4 * nnz < Ndim**2`）且缩放 1-范数满足
+```math
+\eta = \frac{1}{2}|\Delta\tau| \max_i \sum_j |T_{ij}| \le 1.0
+```
+时，程序自动选取满足 $\frac{\eta^{K+1}}{(K+1)! [1 - \eta/(K+2)]} < 10^{-16}$ 的最小泰勒阶数 $K \in [12, 28]$（例如笼目晶格 $\Delta\tau = 0.10$ 时 $\eta = 0.20$，取 $K = 12$，截断误差 $< 1.5\times 10^{-19}$），并利用双缓冲数组在 L1/L2 缓存内以 Horner 递推计算 $e^{\mp \Delta\tau T / 2} v$，完全免除稠密 $N_{\text{dim}} \times N_{\text{dim}}$ 矩阵分配。对实对称 $T$，实部与虚部共享同一次 CSR 遍历；对复厄米 $T$ 亦提供精确的转置累加分支。小晶格（$N_{\text{dim}} < 64$）或较大时间步长（$\eta > 1.0$）则透明回退至稠密本征分解路径（`DGEMM`/`mmult`）。
+
+单线程实测基准（`OMP_NUM_THREADS=1`、`MKL_NUM_THREADS=1`，笼目晶格 $\Delta\tau = 0.10$，$K = 12$，相对 $L_2$ 误差 $< 5\times 10^{-15}$）：
+
+| 晶格尺寸 | $N_{\text{dim}}$ | `nnz` | 稠密矩阵 | CSR 内存 | 稠密 `DGEMM` | CSR 泰勒 | 加速比 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| $L = 12$ | 432 | 1,728 | 1.4 MB | 0.02 MB | 27.4 µs | 14.7 µs | **1.9×** |
+| $L = 24$ | 1,728 | 6,912 | 22.8 MB | 0.09 MB | 685.8 µs | 58.6 µs | **11.7×** |
+| $L = 36$ | 3,888 | 15,552 | 115.3 MB | 0.19 MB | 3,984.8 µs | 116.6 µs | **34.2×** |
+| $L = 48$ | 6,912 | 27,648 | 364.5 MB | 0.34 MB | 13,753.1 µs | 247.7 µs | **55.5×** |
 
 ## 可选自适应步长控制与关联双格点更新
 

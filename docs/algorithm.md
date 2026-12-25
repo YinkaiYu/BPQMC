@@ -30,7 +30,24 @@ Using symmetric second-order Trotter splitting $e^{-\Delta\tau \hat H} \approx e
 
 ## Rank-1 Vector Propagation & Stabilization
 
-Because Gaussian propagators map rank-1 condensed states to rank-1 states, BPQMC evolves only an $N_{\text{dim}}$-component right vector $U_R(\tau) \propto B(\tau, 0)P$ and left row vector $U_L(\tau) \propto P^\dagger B(2\theta, \tau)$, rescaled every `Nwrap` slices via `DZNRM2`/`ZDSCAL` while accumulating `log_norm_ur` and `log_norm_ul`. This reduces sweep complexity to $O(N_\tau N_{\text{dim}}^2)$ and single-site Metropolis updates to $O(1)$ after evaluating $\Delta_{\text{term}} = \Delta_i U_R(i) U_L(i) / (U_L \cdot U_R)$.
+Because Gaussian propagators map rank-1 condensed states to rank-1 states, BPQMC evolves only an $N_{\text{dim}}$-component right vector $U_R(\tau) \propto B(\tau, 0)P$ and left row vector $U_L(\tau) \propto P^\dagger B(2\theta, \tau)$, rescaled every `Nwrap` slices via `DZNRM2`/`ZDSCAL` while accumulating `log_norm_ur` and `log_norm_ul`. Single-site Metropolis updates remain $O(1)$ after evaluating $\Delta_{\text{term}} = \Delta_i U_R(i) U_L(i) / (U_L \cdot U_R)$.
+
+### Automatic $O(N_\tau N)$ Sparse CSR Kinetic Propagator
+
+In `non_interact.f90`, kinetic half-step factors $e^{\mp \Delta\tau T / 2}$ are extracted into a compact Compressed Sparse Row (CSR) representation directly from the assembled hopping matrix `HamT` (supporting `1d_chain`, `triangular`, `kagome`, sublattice `imbalance`, and future sparse lattices without hardcoded neighbor tables). Whenever $N_{\text{dim}} \ge 64$, the matrix is sparse (`4 * nnz < Ndim**2`), and the scaled 1-norm satisfies
+```math
+\eta = \frac{1}{2}|\Delta\tau| \max_i \sum_j |T_{ij}| \le 1.0,
+```
+BPQMC selects the smallest Taylor order $K \in [12, 28]$ such that $\frac{\eta^{K+1}}{(K+1)! [1 - \eta/(K+2)]} < 10^{-16}$ (for example $K = 12$ at $\eta = 0.20$ on kagome with $\Delta\tau = 0.10$, giving truncation error $< 1.5\times 10^{-19}$), and evaluates $e^{\mp \Delta\tau T / 2} v$ in L1/L2 cache via Horner's recurrence using two ping-pong buffers without allocating dense $N_{\text{dim}} \times N_{\text{dim}}$ matrices. For real-symmetric $T$, real and imaginary components share the same CSR traversal; complex Hermitian $T$ is also supported through an exact transpose-accumulate branch. On smaller lattices ($N_{\text{dim}} < 64$) or stiffer steps ($\eta > 1.0$), BPQMC falls back transparently to dense eigendecomposition (`DGEMM`/`mmult`).
+
+Measured single-threaded benchmarks (`OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, kagome $\Delta\tau = 0.10$, $K = 12$, relative $L_2$ error $< 5\times 10^{-15}$):
+
+| Lattice Size | $N_{\text{dim}}$ | `nnz` | Dense Matrix | CSR Storage | Dense `DGEMM` | CSR Taylor | Speedup |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| $L = 12$ | 432 | 1,728 | 1.4 MB | 0.02 MB | 27.4 µs | 14.7 µs | **1.9×** |
+| $L = 24$ | 1,728 | 6,912 | 22.8 MB | 0.09 MB | 685.8 µs | 58.6 µs | **11.7×** |
+| $L = 36$ | 3,888 | 15,552 | 115.3 MB | 0.19 MB | 3,984.8 µs | 116.6 µs | **34.2×** |
+| $L = 48$ | 6,912 | 27,648 | 364.5 MB | 0.34 MB | 13,753.1 µs | 247.7 µs | **55.5×** |
 
 ## Optional Adaptive Step-Size Control & Correlated Two-Site Updates
 

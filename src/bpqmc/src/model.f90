@@ -33,6 +33,13 @@ contains
             write(50,*) 'highest energy level of single particle Ham     :', Op_T%energy_max
             write(50,*) 'lowest  energy level of single particle Ham     :', Op_T%energy_min
             write(50,*) 'bandwidth            of single particle Ham     :', Op_T%bandwidth
+            if (Op_T%use_csr) then
+                write(50,*) 'Kinetic propagator mode                        : sparse CSR Taylor'
+                write(50,'(1X,A47,A,1X,I0,A,F8.4,A,I0)') 'Kinetic CSR nnz / eta / Taylor order', ':', &
+                    Op_T%csr_nnz, ' /', Op_T%csr_eta, ' / ', Op_T%taylor_order
+            else
+                write(50,*) 'Kinetic propagator mode                        : dense expT'
+            endif
         endif
 
         ! nf=1 -> U1 ((n_a - n_b)^2 >= 0); nf=2 -> U2 ((n_a + n_b)^2 <= 0)
