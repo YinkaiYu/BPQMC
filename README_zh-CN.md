@@ -113,7 +113,7 @@ python3 reproduce.py --mode full --python-ed /path/to/quspin    # 从头重跑�
 
 - [入门指南](docs/zh/getting-started.md) — 编译、工具链、示例运行与 `bpqmc.nml` 格式说明
 - [算法原理](docs/zh/algorithm.md) — 投影形式、TRS 判据、对称 Trotter 分解与 rank-1/rank-2
-- [可观测量](docs/zh/observables.md) — 物理算符定义、$\overline{\mathrm{IPR}}$、归一化与 `is_tau` 状态
+- [可观测量](docs/zh/observables.md) — 物理算符定义、$`\overline{\mathrm{IPR}}`$、归一化与 `is_tau` 状态
 - [记号迁移](docs/zh/notation-migration.md) — 旧版 `RU1`/`RU2` 与新版标准 `U1`/`U2` 明确映射
 - [HMC 采样指南](docs/zh/hmc-guide.md) — 实验性蛙跳 HMC 与空间壳层质量预处理
 - [模型开发](docs/zh/model-development.md) — 扩展新晶格、试探波函数与 HS 通道

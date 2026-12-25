@@ -153,7 +153,7 @@ using under 2 GiB RAM and under 100 MiB disk.
 
 - [Get started](docs/getting-started.md) — compilers, building, examples, and `bpqmc.nml` schema
 - [Algorithm and conventions](docs/algorithm.md) — projector formalism, TRS criteria, symmetric Trotter, rank-1 & rank-2
-- [Observables and output files](docs/observables.md) — operator definitions, $\overline{\mathrm{IPR}}$, normalizations, and `is_tau` status
+- [Observables and output files](docs/observables.md) — operator definitions, $`\overline{\mathrm{IPR}}`$, normalizations, and `is_tau` status
 - [Notation migration](docs/notation-migration.md) — explicit `RU1 -> U2`, `RU2 -> U1` mapping from legacy code
 - [HMC sampling guide](docs/hmc-guide.md) — experimental leapfrog HMC and spatial-shell preconditioning
 - [Model development](docs/model-development.md) — extending lattices, trial states, and HS channels
