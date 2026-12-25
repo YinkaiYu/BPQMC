@@ -92,6 +92,28 @@ class LegacyConverterTests(unittest.TestCase):
             tokens = dst.read_text(encoding="utf-8").split()
             self.assertEqual(tokens, ["999", "0.2", "0.1", "0.4", "-0.3"])
 
+    def test_scientific_notation_small_couplings_avoid_double_exponent(self):
+        text = (
+            "1.0 -0.00001 0.00005 432\n"
+            "12 12 10240 1024.0\n"
+            "12 12 10240\n"
+            "4 100 1 5.0\n"
+            ".false. 0\n"
+            ".false. 500 1.0 1.0\n"
+            "3 0.00005 0.0 0.0\n"
+            "0 0.00001 0.0\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "paramC_sets.txt"
+            p.write_text(text, encoding="utf-8")
+            cfg = parse_legacy_param_file(p)
+            nml = render_namelist(cfg)
+            self.assertNotIn("e-05d0", nml)
+            self.assertIn("U1 = 5d-05", nml)
+            self.assertIn("U2 = -1d-05", nml)
+            self.assertIn("iniAmpl = 5d-05", nml)
+            self.assertIn("iniTwist = 1d-05", nml)
+
 
 if __name__ == "__main__":
     unittest.main()

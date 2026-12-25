@@ -26,6 +26,11 @@ def _base_env() -> dict[str, str]:
     return env
 
 
+def _f64(val: float) -> str:
+    s = f"{float(val):.12g}"
+    return s.replace("e", "d").replace("E", "d") if ("e" in s or "E" in s) else f"{s}d0"
+
+
 def _write_run_files(
     run_dir: Path,
     *,
@@ -57,17 +62,17 @@ def _write_run_files(
         f"    trial_type = '{trial}'\n"
         f"    updater = '{updater}'\n"
         "    t_hop = 1.0d0\n"
-        f"    U1 = {u1:.12g}d0\n"
-        f"    U2 = {u2:.12g}d0\n"
+        f"    U1 = {_f64(u1)}\n"
+        f"    U2 = {_f64(u2)}\n"
         f"    Nbos = {nbos}\n"
-        f"    imbalance = {imbalance:.12g}d0\n"
+        f"    imbalance = {_f64(imbalance)}\n"
         "    allow_sign_problem = .false.\n"
         "/\n"
         "&lattice\n"
         f"    Nlx = {nlx}\n"
         f"    Nly = {nly}\n"
         f"    Ltrot = {ltrot}\n"
-        f"    Beta = {beta:.12g}d0\n"
+        f"    Beta = {_f64(beta)}\n"
         f"    NlxTherm = {nlx}\n"
         f"    NlyTherm = {nly}\n"
         f"    LtrotTherm = {ltrot}\n"

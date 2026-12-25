@@ -15,6 +15,11 @@ EXECUTABLE = ROOT / "src/bpqmc/build/bpqmc.out"
 ED_SCRIPT = ROOT / "benchmarks/ed/ed_bpqmc.py"
 
 
+def _f64(val: float) -> str:
+    s = f"{float(val):.12g}"
+    return s.replace("e", "d").replace("E", "d") if ("e" in s or "E" in s) else f"{s}d0"
+
+
 def write_namelist(case: dict, dst: Path) -> None:
     hmc = case.get("hmc", {})
     nml = (
@@ -25,18 +30,18 @@ def write_namelist(case: dict, dst: Path) -> None:
         f"    lattice_type = '{case['lattice_type']}'\n"
         f"    trial_type = '{case['trial_type']}'\n"
         f"    updater = '{case['updater']}'\n"
-        f"    t_hop = {case.get('t_hop', 1.0):.12g}d0\n"
-        f"    U1 = {case['U1']:.12g}d0\n"
-        f"    U2 = {case['U2']:.12g}d0\n"
+        f"    t_hop = {_f64(case.get('t_hop', 1.0))}\n"
+        f"    U1 = {_f64(case['U1'])}\n"
+        f"    U2 = {_f64(case['U2'])}\n"
         f"    Nbos = {case['Nbos']}\n"
-        f"    imbalance = {case.get('imbalance', 0.0):.12g}d0\n"
+        f"    imbalance = {_f64(case.get('imbalance', 0.0))}\n"
         "    allow_sign_problem = .false.\n"
         "/\n"
         "&lattice\n"
         f"    Nlx = {case['Nlx']}\n"
         f"    Nly = {case['Nly']}\n"
         f"    Ltrot = {case['Ltrot']}\n"
-        f"    Beta = {case['Beta']:.12g}d0\n"
+        f"    Beta = {_f64(case['Beta'])}\n"
         f"    NlxTherm = {case['Nlx']}\n"
         f"    NlyTherm = {case['Nly']}\n"
         f"    LtrotTherm = {case['Ltrot']}\n"
@@ -45,7 +50,7 @@ def write_namelist(case: dict, dst: Path) -> None:
         f"    Nwrap = {case.get('Nwrap', 5)}\n"
         f"    Nbin = {case['Nbin']}\n"
         f"    Nsweep = {case['Nsweep']}\n"
-        f"    shiftLoc = {case.get('shiftLoc', 1.5):.12g}d0\n"
+        f"    shiftLoc = {_f64(case.get('shiftLoc', 1.5))}\n"
         "    is_tau = .false.\n"
         "    Nthermal = 0\n"
         "    is_warm = .true.\n"
@@ -56,9 +61,9 @@ def write_namelist(case: dict, dst: Path) -> None:
         f"    Nfrog = {hmc.get('Nfrog', 8)}\n"
         f"    NfrogJitter = {hmc.get('NfrogJitter', 1)}\n"
         f"    hmc_hybrid_local_sweeps = {hmc.get('hmc_hybrid_local_sweeps', 1)}\n"
-        f"    hmc_dt = {hmc.get('hmc_dt', 0.06):.12g}d0\n"
-        f"    hmc_mass = {hmc.get('hmc_mass', 1.0):.12g}d0\n"
-        f"    hmc_mass_spatial_uniform = {hmc.get('hmc_mass_spatial_uniform', 0.0):.12g}d0\n"
+        f"    hmc_dt = {_f64(hmc.get('hmc_dt', 0.06))}\n"
+        f"    hmc_mass = {_f64(hmc.get('hmc_mass', 1.0))}\n"
+        f"    hmc_mass_spatial_uniform = {_f64(hmc.get('hmc_mass_spatial_uniform', 0.0))}\n"
         "/\n"
         "&init\n"
         "    iniType = 2\n"
